@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Zap, Beaker, Shield, Rocket, ArrowRight, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { ManualEntry } from "@/components/ManualEntry";
+import { useDemoStore } from "@/lib/store";
 
 export default function Home() {
     return (
@@ -13,10 +14,7 @@ export default function Home() {
             {/* Hero Section */}
             <section className="relative pt-32 pb-20 px-6 overflow-hidden">
                 <div className="max-w-5xl mx-auto relative z-10 text-center">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-agreement/10 border border-agreement/20 text-agreement text-xs font-bold mb-6 animate-fade-in">
-                        <Zap className="w-3 h-3" />
-                        <span>HACKATHON DEMO MODE ACTIVE</span>
-                    </div>
+
 
                     <h1 className="text-6xl md:text-8xl font-black tracking-tighter mb-8 leading-[0.9]">
                         RECONCILE <br />
@@ -90,17 +88,15 @@ export default function Home() {
 function QuickDemoButton() {
     const [isSeeding, setIsSeeding] = useState(false);
     const router = useRouter();
+    const loadDemoData = useDemoStore((state) => state.loadDemoData);
 
-    const handleDemo = async () => {
+    const handleDemo = () => {
         setIsSeeding(true);
-        try {
-            const { seedDemoData } = await import("@/lib/demo-data");
-            const id = await seedDemoData();
-            router.push(`/dashboard?id=${id}`);
-        } catch (e) {
-            console.error(e);
-            setIsSeeding(false);
-        }
+        // Simulate loading for effect (and to show off the animation)
+        setTimeout(() => {
+            loadDemoData();
+            router.push('/dashboard');
+        }, 1500);
     };
 
     return (
@@ -113,7 +109,7 @@ function QuickDemoButton() {
             {isSeeding ? (
                 <div className="flex items-center gap-3">
                     <Zap className="w-6 h-6 animate-spin" />
-                    <span>LOADING DEMO...</span>
+                    <span>INITIALIZING DEMO...</span>
                 </div>
             ) : (
                 <>

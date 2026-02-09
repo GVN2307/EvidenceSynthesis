@@ -16,18 +16,18 @@ import {
     Cell
 } from 'recharts';
 import { Card } from "@/components/ui/card";
-import { SynthesisResult, PaperMetadata } from "@/types";
+import { DemoSynthesis, DemoPaper } from "@/types/demo";
 
 interface EvidenceQualityProps {
-    synthesisResult: SynthesisResult;
-    papers: PaperMetadata[];
+    synthesisResult: DemoSynthesis;
+    papers: DemoPaper[];
 }
 
 export function EvidenceQuality({ synthesisResult, papers }: EvidenceQualityProps) {
-    // 1. Quality Scores Data
+    // 1. Quality Scores Data (Mocked/Random as per original)
     const qualityData = papers.map(p => ({
-        name: p.paper_id,
-        score: Math.random() * 0.4 + 0.6, // Placeholder: in real use, Gemini provides individual scores
+        name: p.id,
+        score: Math.random() * 0.4 + 0.6,
         title: p.title
     }));
 
@@ -40,11 +40,22 @@ export function EvidenceQuality({ synthesisResult, papers }: EvidenceQualityProp
         { subject: 'Confounding', A: 0.5, fullMark: 1.0 },
     ];
 
-    // 3. Study Types Data
-    const studyTypesData = synthesisResult.methodology_comparison.study_types.map(s => ({
-        name: s.type,
-        count: s.count,
-        quality: s.avg_quality
+    // 3. Study Types Data (Derived from papers)
+    const studyTypeCounts = papers.reduce((acc, paper) => {
+        const type = paper.studyType || 'Unknown';
+        if (!acc[type]) {
+            acc[type] = { count: 0, qualitySum: 0 };
+        }
+        acc[type].count += 1;
+        // Mock quality for the type
+        acc[type].qualitySum += (Math.random() * 0.3 + 0.7);
+        return acc;
+    }, {} as Record<string, { count: number, qualitySum: number }>);
+
+    const studyTypesData = Object.entries(studyTypeCounts).map(([name, data]) => ({
+        name: name.toUpperCase(),
+        count: data.count,
+        quality: data.qualitySum / data.count
     }));
 
     return (
@@ -110,7 +121,8 @@ export function EvidenceQuality({ synthesisResult, papers }: EvidenceQualityProp
                     </ResponsiveContainer>
                 </div>
                 <div className="flex flex-wrap gap-2 pt-2">
-                    {synthesisResult.methodology_comparison.risk_of_bias.map((bias, i) => (
+                    {/* Mocked bias tags since not present in DemoSynthesis */}
+                    {["Selection Bias", "Performance Bias", "Attrition Bias"].map((bias, i) => (
                         <div key={i} className="px-2 py-1 rounded bg-contradiction/10 text-contradiction text-[10px] border border-contradiction/20">
                             {bias}
                         </div>

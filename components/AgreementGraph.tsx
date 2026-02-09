@@ -9,11 +9,11 @@ import ReactFlow, {
     MarkerType
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { SynthesisResult, PaperMetadata } from '@/types';
+import { DemoSynthesis, DemoPaper } from '@/types/demo';
 
 interface AgreementGraphProps {
-    synthesisResult: SynthesisResult;
-    papers: PaperMetadata[];
+    synthesisResult: DemoSynthesis;
+    papers: DemoPaper[];
 }
 
 export function AgreementGraph({ synthesisResult, papers }: AgreementGraphProps) {
@@ -24,7 +24,7 @@ export function AgreementGraph({ synthesisResult, papers }: AgreementGraphProps)
             const angle = (index / papers.length) * 2 * Math.PI;
             const radius = 200;
             return {
-                id: paper.paper_id,
+                id: paper.id,
                 data: { label: paper.title.substring(0, 30) + (paper.title.length > 30 ? "..." : "") },
                 position: { x: 400 + radius * Math.cos(angle), y: 300 + radius * Math.sin(angle) },
                 style: {
@@ -45,8 +45,8 @@ export function AgreementGraph({ synthesisResult, papers }: AgreementGraphProps)
         const initialEdges: Edge[] = [];
 
         // Agreement Edges
-        synthesisResult.agreed_findings.forEach((finding, fIndex) => {
-            const paperIds = finding.supporting_papers;
+        synthesisResult.agreedFindings.forEach((finding, fIndex) => {
+            const paperIds = finding.supportingPapers;
             // Connect all papers in the group
             for (let i = 0; i < paperIds.length; i++) {
                 for (let j = i + 1; j < paperIds.length; j++) {
@@ -69,8 +69,8 @@ export function AgreementGraph({ synthesisResult, papers }: AgreementGraphProps)
         synthesisResult.contradictions.forEach((contradiction, cIndex) => {
             initialEdges.push({
                 id: `contradiction-${cIndex}`,
-                source: contradiction.paper_a_claim.paper_id,
-                target: contradiction.paper_b_claim.paper_id,
+                source: contradiction.paperA.id,
+                target: contradiction.paperB.id,
                 label: 'Contradicts!',
                 style: { stroke: '#ef4444', strokeWidth: 3, strokeDasharray: '5,5' },
                 labelStyle: { fill: '#ef4444', fontSize: 8, fontWeight: 'bold' },

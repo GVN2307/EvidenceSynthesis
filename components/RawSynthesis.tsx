@@ -1,12 +1,12 @@
 "use client";
 
 import { Card } from "@/components/ui/card";
-import { SynthesisResult } from "@/types";
+import { DemoSynthesis } from "@/types/demo";
 import { Copy, FileDown, Code, CheckCircle2 } from "lucide-react";
 import { useState } from "react";
 
 interface RawSynthesisProps {
-    result: SynthesisResult;
+    result: DemoSynthesis;
 }
 
 export function RawSynthesis({ result }: RawSynthesisProps) {

@@ -1,8 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { useAnalysisStatus } from "@/hooks/useAnalysis";
-import { useAnalysisStore } from "@/store/useAnalysisStore";
+import { useDemoStore } from "@/lib/store";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -12,56 +10,48 @@ import { AgreementGraph } from "@/components/AgreementGraph";
 import { ContradictionCard } from "@/components/ContradictionCard";
 import { EvidenceQuality } from "@/components/EvidenceQuality";
 import { RawSynthesis } from "@/components/RawSynthesis";
-import { WhatIfAnalysis } from "@/components/WhatIfAnalysis";
 import { Button } from "@/components/ui/button";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 
-import { Suspense } from "react";
+export default function AnalysisDashboard() {
+    const synthesis = useDemoStore((state) => state.synthesis);
+    const papers = useDemoStore((state) => state.papers);
+    const [activeTab, setActiveTab] = useState("agreement");
+    const router = useRouter();
 
-function DashboardContent() {
-    const searchParams = useSearchParams();
-    const analysisId = searchParams.get("id") || "";
-    const { data: analysis, isLoading, error } = useAnalysisStatus(analysisId);
-    const { setUIState } = useAnalysisStore();
+    // Redirect if no data
+    useEffect(() => {
+        // give it a tick to hydrate
+        const timer = setTimeout(() => {
+            if (!synthesis && papers.length === 0) {
+                // router.push('/'); // Optional: redirect to home if empty
+            }
+        }, 500);
+        return () => clearTimeout(timer);
+    }, [synthesis, papers, router]);
 
-    if (isLoading) {
-        return (
-            <div className="flex flex-col items-center justify-center min-h-screen gap-4">
-                <Loader2 className="w-12 h-12 text-primary animate-spin" />
-                <p className="text-slate-400 animate-pulse">Synthesizing evidence...</p>
-            </div>
-        );
-    }
 
-    if (error || !analysis) {
-        return (
-            <div className="flex flex-col items-center justify-center min-h-screen gap-4">
-                <AlertCircle className="w-12 h-12 text-contradiction" />
-                <h2 className="text-2xl font-bold text-white">Analysis Not Found</h2>
-                <p className="text-slate-400">{error?.message || "Verify the analysis ID."}</p>
-            </div>
-        );
-    }
-
-    const { synthesisResult } = analysis;
-
-    if (!synthesisResult) {
+    if (!synthesis) {
         return (
             <div className="flex flex-col items-center justify-center min-h-screen gap-6 max-w-md mx-auto text-center">
-                <div className="p-6 rounded-full bg-uncertainty/10 text-uncertainty">
-                    <Zap className="w-12 h-12 animate-pulse" />
+                <div className="p-6 rounded-full bg-slate-800 text-slate-400">
+                    <Zap className="w-12 h-12" />
                 </div>
                 <div className="space-y-2">
-                    <h2 className="text-2xl font-bold text-white">Synthesis in Progress</h2>
+                    <h2 className="text-2xl font-bold text-white">No Synthesis Loaded</h2>
                     <p className="text-slate-400">
-                        Gemini is currently distilling the evidence. This usually takes 30-60 seconds...
+                        Please go back to the home page and start a demo or manual analysis.
                     </p>
+                    <Button onClick={() => router.push('/')} variant="outline" className="mt-4">
+                        Return Home
+                    </Button>
                 </div>
-                <Progress value={45} className="h-2 w-full bg-slate-800" />
             </div>
         );
     }
 
-    const confidencePercentage = Math.round(synthesisResult.synthesis_confidence * 100);
+    const confidencePercentage = Math.round(synthesis.synthesisConfidence * 100);
 
     return (
         <div className="min-h-screen bg-[#0a0a0f] text-[#f8fafc] p-6 lg:p-10">
@@ -70,10 +60,10 @@ function DashboardContent() {
                 <div className="space-y-2">
                     <div className="flex items-center gap-3">
                         <Badge variant="outline" className="border-primary/50 text-primary bg-primary/5 px-3 py-1">
-                            {synthesisResult.topic.toUpperCase()}
+                            {synthesis.topic?.toUpperCase() || "EVIDENCE SYNTHESIS"}
                         </Badge>
                         <Badge variant="secondary" className="bg-slate-800 text-slate-300">
-                            {synthesisResult.papers_analyzed} Papers
+                            {papers.length} Papers
                         </Badge>
                     </div>
                     <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
@@ -113,7 +103,7 @@ function DashboardContent() {
             </header>
 
             {/* Main Tabs */}
-            <Tabs defaultValue="agreement" className="space-y-8" onValueChange={(v) => setUIState({ activeTab: v as "agreement" | "contradictions" | "quality" | "raw" })}>
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
                 <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
                     <TabsList className="bg-[#151520] border-slate-800 p-1">
                         <TabsTrigger value="agreement" className="px-6 py-2.5 data-[state=active]:bg-primary">
@@ -131,7 +121,7 @@ function DashboardContent() {
                     </TabsList>
 
                     <div className="flex items-center gap-3">
-                        <WhatIfAnalysis analysis={analysis} />
+                        {/* WhatIfAnalysis disabled for demo version */}
                         <Button variant="outline" size="sm" className="bg-slate-900 border-slate-800 gap-2">
                             <Download className="w-4 h-4" /> Export Report
                         </Button>
@@ -144,7 +134,7 @@ function DashboardContent() {
                 <TabsContent value="agreement" className="mt-0">
                     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 min-h-[600px]">
                         <Card className="lg:col-span-3 bg-[#151520] border-slate-800 overflow-hidden relative">
-                            <AgreementGraph synthesisResult={synthesisResult} papers={analysis.papers} />
+                            <AgreementGraph synthesisResult={synthesis} papers={papers} />
                         </Card>
                         <div className="space-y-6">
                             <Card className="bg-primary/5 border-primary/20 p-6 space-y-4">
@@ -152,20 +142,20 @@ function DashboardContent() {
                                     <Zap className="w-5 h-5 text-primary" /> Key Verdict
                                 </h3>
                                 <p className="text-sm leading-relaxed text-slate-300 italic">
-                                    &quot;{synthesisResult.key_recommendation}&quot;
+                                    &quot;{synthesis.keyRecommendation}&quot;
                                 </p>
                             </Card>
                             <Card className="bg-[#151520] border-slate-800 p-6">
                                 <h3 className="text-sm font-bold text-slate-400 uppercase mb-4 tracking-widest">Top Agreed Findings</h3>
                                 <div className="space-y-4">
-                                    {synthesisResult.agreed_findings.slice(0, 3).map((f, i) => (
+                                    {synthesis.agreedFindings.slice(0, 3).map((f, i) => (
                                         <div key={i} className="space-y-1">
                                             <p className="text-sm font-medium">{f.claim}</p>
                                             <div className="flex items-center gap-2">
                                                 <div className="flex -space-x-2">
-                                                    {f.supporting_papers.map((p, j) => (
+                                                    {f.supportingPapers.map((pid, j) => (
                                                         <div key={j} className="w-6 h-6 rounded-full bg-slate-700 border border-slate-900 flex items-center justify-center text-[10px]">
-                                                            {p}
+                                                            {pid} // Display full ID? Or simplified?
                                                         </div>
                                                     ))}
                                                 </div>
@@ -183,8 +173,8 @@ function DashboardContent() {
 
                 <TabsContent value="contradictions" className="mt-0">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {synthesisResult.contradictions.length > 0 ? (
-                            synthesisResult.contradictions.map((c) => (
+                        {synthesis.contradictions.length > 0 ? (
+                            synthesis.contradictions.map((c) => (
                                 <ContradictionCard key={c.id} contradiction={c} />
                             ))
                         ) : (
@@ -200,26 +190,13 @@ function DashboardContent() {
                 </TabsContent>
 
                 <TabsContent value="quality" className="mt-0">
-                    <EvidenceQuality synthesisResult={synthesisResult} papers={analysis.papers} />
+                    <EvidenceQuality synthesisResult={synthesis} papers={papers} />
                 </TabsContent>
 
                 <TabsContent value="raw" className="mt-0">
-                    <RawSynthesis result={synthesisResult} />
+                    <RawSynthesis result={synthesis} />
                 </TabsContent>
             </Tabs>
         </div>
-    );
-}
-
-export default function AnalysisDashboard() {
-    return (
-        <Suspense fallback={
-            <div className="flex flex-col items-center justify-center min-h-screen gap-4">
-                <Loader2 className="w-12 h-12 text-primary animate-spin" />
-                <p className="text-slate-400">Loading analysis...</p>
-            </div>
-        }>
-            <DashboardContent />
-        </Suspense>
     );
 }
