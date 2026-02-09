@@ -13,3 +13,4 @@ firestore-debug.log
 ui-debug.log
 .env
 tsconfig.tsbuildinfo
+.gemini

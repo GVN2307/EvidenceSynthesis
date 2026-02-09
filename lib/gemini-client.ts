@@ -10,9 +10,11 @@ export async function synthesizePapersClientSide(papers: DemoPaper[], topic?: st
         throw new Error("Missing Gemini API Key. Please provide it in the UI or add NEXT_PUBLIC_GEMINI_API_KEY to .env.local");
     }
 
+    console.log("Client-side synthesis starting with API Key:", apiKey.substring(0, 8) + "...");
+
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({
-        model: "gemini-1.5-flash",
+        model: "gemini-1.5-pro", // Stable Pro model
         generationConfig: { responseMimeType: "application/json" }
     });
 
@@ -23,7 +25,7 @@ export async function synthesizePapersClientSide(papers: DemoPaper[], topic?: st
 
     PAPERS:
     ${papers.map((p, i) => `--- PAPER ${i + 1}: ${p.title} ---
-    TEXT: ${p.fullText.slice(0, 5000)}
+    TEXT: ${p.fullText} 
     KEY FINDINGS: ${JSON.stringify(p.keyFindings)}
     `).join('\n')}
 

@@ -9,11 +9,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from "next/navigation";
 import { DemoPaper } from "@/types/demo";
 import { synthesizePapersClientSide } from "@/lib/gemini-client";
+import { extractTextFromPDF, extractMetadata } from "@/lib/pdf-utils";
 
 interface PaperInput {
     id: string;
     title: string;
     text: string;
+    isLoading?: boolean;
 }
 
 export function ManualEntry() {
@@ -45,11 +47,49 @@ export function ManualEntry() {
         setPapers(papers.filter((_, i) => i !== index));
     };
 
-    const updatePaper = (index: number, field: keyof PaperInput, value: string) => {
+    const updatePaper = (index: number, field: keyof PaperInput, value: any) => {
         const newPapers = [...papers];
         // @ts-ignore
         newPapers[index][field] = value;
         setPapers(newPapers);
+    };
+
+    const handleFileUpload = async (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        if (file.type !== "application/pdf") {
+            alert("Please upload a PDF file.");
+            return;
+        }
+
+        updatePaper(index, "isLoading", true);
+
+        try {
+            const text = await extractTextFromPDF(file);
+            const metadata = extractMetadata(file);
+
+            // Update paper with extracted text
+            const newPapers = [...papers];
+            // @ts-ignore
+            newPapers[index].text = text;
+
+            // Auto-fill title if empty
+            // @ts-ignore
+            if (!newPapers[index].title) {
+                // @ts-ignore
+                newPapers[index].title = metadata.title;
+            }
+            // @ts-ignore
+            newPapers[index].isLoading = false;
+
+            setPapers(newPapers);
+        } catch (err) {
+            console.error("PDF Parsing failed", err);
+            const errorMessage = err instanceof Error ? err.message : String(err);
+            alert(`PDF Error: ${errorMessage}\n\nPlease check console for details or copy text manually.`);
+            updatePaper(index, "isLoading", false);
+        }
     };
 
     const handleStartAnalysis = async () => {
@@ -94,8 +134,9 @@ export function ManualEntry() {
 
             router.push('/dashboard');
         } catch (err) {
-            console.error(err);
-            alert("Analysis failed. Please check your API key if configured, or retry.");
+            console.error("Synthesis failed", err);
+            const errorMessage = err instanceof Error ? err.message : String(err);
+            alert(`Synthesis Error: ${errorMessage}\n\nPlease check console for full details.`);
         } finally {
             setIsProcessing(false);
         }
@@ -160,20 +201,50 @@ export function ManualEntry() {
                             )}
                         </div>
 
-                        <input
-                            type="text"
-                            placeholder="Paper Title (e.g., The Impact of Caffeine...)"
-                            className="w-full bg-slate-950 border border-slate-800 rounded-md px-4 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-agreement/50"
-                            value={paper.title}
-                            onChange={(e) => updatePaper(index, "title", e.target.value)}
-                        />
+                        <div className="flex gap-4">
+                            <input
+                                type="text"
+                                placeholder="Paper Title (e.g., The Impact of Caffeine...)"
+                                className="flex-1 bg-slate-950 border border-slate-800 rounded-md px-4 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-agreement/50"
+                                value={paper.title}
+                                onChange={(e) => updatePaper(index, "title", e.target.value)}
+                            />
+                            <div className="relative">
+                                <input
+                                    type="file"
+                                    accept=".pdf"
+                                    onChange={(e) => handleFileUpload(index, e)}
+                                    className="hidden"
+                                    id={`file-upload-${paper.id}`}
+                                />
+                                <label
+                                    htmlFor={`file-upload-${paper.id}`}
+                                    className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold uppercase rounded cursor-pointer transition-colors"
+                                >
+                                    <FileText className="w-4 h-4" />
+                                    Upload PDF
+                                </label>
+                            </div>
+                        </div>
 
-                        <Textarea
-                            placeholder="Paste the full text or key sections here (Abstract, Results, etc.)..."
-                            className="min-h-[200px] bg-slate-950 border-slate-800 text-slate-300 font-sans leading-relaxed"
-                            value={paper.text}
-                            onChange={(e) => updatePaper(index, "text", e.target.value)}
-                        />
+                        <div className="relative">
+                            <Textarea
+                                placeholder="Paste text OR upload a PDF above..."
+                                className="min-h-[200px] bg-slate-950 border-slate-800 text-slate-300 font-sans leading-relaxed"
+                                value={paper.text}
+                                onChange={(e) => updatePaper(index, "text", e.target.value)}
+                                disabled={paper.isLoading}
+                            />
+
+                            {paper.isLoading && (
+                                <div className="absolute inset-0 bg-slate-900/80 flex items-center justify-center rounded-lg z-10">
+                                    <div className="flex flex-col items-center gap-2">
+                                        <Loader2 className="w-8 h-8 animate-spin text-agreement" />
+                                        <span className="text-sm font-bold text-white">Extracting Text from PDF...</span>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
 
                         <div className="flex justify-end">
                             <span className="text-[10px] text-slate-500 uppercase">

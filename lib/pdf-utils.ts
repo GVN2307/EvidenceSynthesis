@@ -1,30 +1,71 @@
-import * as pdfjs from "pdfjs-dist";
-
-// Use CDN for worker to avoid complex build configuration
-pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.mjs`;
-
+// function to extract text
 export async function extractTextFromPDF(file: File, onProgress?: (progress: number) => void): Promise<string> {
+    // Dynamic imports
+    const pdfjs = await import("pdfjs-dist");
+    const { createWorker } = await import("tesseract.js");
+
+    // Set worker to local file in public folder
+    if (!pdfjs.GlobalWorkerOptions.workerSrc) {
+        pdfjs.GlobalWorkerOptions.workerSrc = `/pdf.worker.mjs`;
+    }
+
     const arrayBuffer = await file.arrayBuffer();
     const pdf = await pdfjs.getDocument({ data: arrayBuffer }).promise;
     const numPages = pdf.numPages;
     let fullText = "";
 
+    // Create Tesseract worker only if needed (lazy load)
+    let tesseractWorker: any = null;
+
     for (let i = 1; i <= numPages; i++) {
         const page = await pdf.getPage(i);
         const content = await page.getTextContent();
-        const strings = content.items.map((item) => {
+        let pageText = content.items.map((item: any) => {
             if ("str" in item) return item.str;
             return "";
-        });
-        fullText += strings.join(" ");
+        }).join(" ");
+
+        // Check for scanned page (low text content)
+        // Threshold: < 50 chars usually means it's an image or empty
+        if (pageText.trim().length < 50) {
+            console.log(`Page ${i} seems to be an image. Attempting OCR...`);
+
+            // Initialize worker if not already done
+            if (!tesseractWorker) {
+                tesseractWorker = await createWorker("eng");
+            }
+
+            // Render page to canvas
+            const viewport = page.getViewport({ scale: 2.0 }); // Scale up for better OCR
+            const canvas = document.createElement("canvas");
+            const context = canvas.getContext("2d");
+            canvas.height = viewport.height;
+            canvas.width = viewport.width;
+
+            if (context) {
+                const renderContext = {
+                    canvasContext: context,
+                    viewport: viewport,
+                };
+                await page.render(renderContext as any).promise;
+                const { data: { text } } = await tesseractWorker.recognize(canvas);
+                pageText = text;
+            }
+        }
+
+        fullText += pageText + "\n";
 
         if (onProgress) {
             onProgress(Math.round((i / numPages) * 100));
         }
     }
 
-    // Enforce 15,000 character limit as per requirement
-    return fullText.substring(0, 15000);
+    if (tesseractWorker) {
+        await tesseractWorker.terminate();
+    }
+
+    // Return full text without arbitrary limits
+    return fullText;
 }
 
 export function extractMetadata(file: File): { title: string; authors: string[]; year: number | null } {
