@@ -2,301 +2,157 @@
 
 import React, { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { useAnalysisStore } from "@/store/useAnalysisStore";
 import { Card } from "@/components/ui/card";
-import { Upload, X, FileText, Loader2, AlertCircle } from "lucide-react";
+import { Upload, X, FileText, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
-import { useUploadPapers } from "@/hooks/useAnalysis";
-import { Paper } from "@/types";
-import { useRouter } from "next/navigation";
-import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 
-export function PDFUpload() {
-    const {
-        files,
-        addFile,
-        removeFile,
-        extractionStatus,
-        extractionErrors,
-        setExtractionStatus,
-        setExtractionError,
-        setManualText,
-        manualTexts,
-        setUIState,
-        reset
-    } = useAnalysisStore();
-    const router = useRouter();
+interface PDFUploadProps {
+    onUploadComplete: (data: any) => void;
+}
 
-    const [isInternalProcessing, setIsInternalProcessing] = useState(false);
+export function PDFUpload({ onUploadComplete }: PDFUploadProps) {
+    const [isUploading, setIsUploading] = useState(false);
+    const [uploadProgress, setUploadProgress] = useState(0);
     const [error, setError] = useState<string | null>(null);
-    const [showManualPaste, setShowManualPaste] = useState<string | null>(null);
-    const [tempManualText, setTempManualText] = useState("");
+    const [successFile, setSuccessFile] = useState<string | null>(null);
 
-    const uploadMutation = useUploadPapers();
+    const onDrop = useCallback(async (acceptedFiles: File[]) => {
+        const file = acceptedFiles[0];
+        if (!file) return;
 
-    const onDrop = useCallback((acceptedFiles: File[]) => {
+        if (file.type !== "application/pdf") {
+            setError("Please upload a valid PDF file.");
+            return;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+            setError("File size exceeds 10MB limit.");
+            return;
+        }
+
+        setIsUploading(true);
         setError(null);
-        acceptedFiles.forEach((file) => {
-            if (files.length < 5) {
-                addFile(file);
+        setUploadProgress(10); // Start progress
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            // Simulate progress for better UX
+            const progressInterval = setInterval(() => {
+                setUploadProgress(prev => Math.min(prev + 10, 90));
+            }, 500);
+
+            const response = await fetch("/api/analyze-pdf", {
+                method: "POST",
+                body: formData,
+            });
+
+            clearInterval(progressInterval);
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error || "Failed to process PDF");
             }
-        });
-    }, [files, addFile]);
+
+            setUploadProgress(100);
+            const data = await response.json();
+
+            if (data.success && data.extractedData) {
+                setSuccessFile(file.name);
+                onUploadComplete(data.extractedData);
+                // Reset after a moment so user can upload more if needed
+                setTimeout(() => {
+                    setSuccessFile(null);
+                    setUploadProgress(0);
+                    setIsUploading(false);
+                }, 2000);
+            } else {
+                throw new Error("Invalid response format from server");
+            }
+
+        } catch (err: any) {
+            console.error("Upload error:", err);
+            setError(err.message || "An error occurred during upload.");
+            setIsUploading(false);
+            setUploadProgress(0);
+        }
+    }, [onUploadComplete]);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
-        accept: { "application/pdf": [".pdf"] },
-        maxFiles: 5,
-        disabled: isInternalProcessing || files.length >= 5,
+        accept: {
+            'application/pdf': ['.pdf']
+        },
+        maxFiles: 1,
+        disabled: isUploading
     });
 
-    const handleStartAnalysis = async () => {
-        setIsInternalProcessing(true);
-        setError(null);
-
-        try {
-            const extractedData: Partial<Paper>[] = [];
-
-            for (const file of files) {
-                setExtractionStatus(file.name, "loading");
-
-                try {
-                    // MULTIMODAL GEMINI EXTRACTION
-                    const formData = new FormData();
-                    formData.append("file", file);
-
-                    const response = await fetch("/api/analyze-pdf", {
-                        method: "POST",
-                        body: formData,
-                    });
-
-                    if (!response.ok) {
-                        const errorData = await response.json();
-                        setExtractionError(file.name, errorData.code || "UNKNOWN_ERROR");
-                        throw new Error(errorData.error || `Failed to process ${file.name}`);
-                    }
-
-                    const data = await response.json();
-                    const extracted = data.extractedData;
-
-                    extractedData.push({
-                        extractedText: extracted.full_text,
-                        tables: extracted.tables || [],
-                        figures: extracted.figures || [],
-                        key_findings: extracted.key_findings || [],
-                        metadata: {
-                            paper_id: Math.random().toString(36).substring(7),
-                            title: extracted.metadata.title || file.name.replace(".pdf", ""),
-                            authors: extracted.metadata.authors || ["Unknown"],
-                            year: extracted.metadata.year || new Date().getFullYear(),
-                            keywords: extracted.metadata.keywords || [],
-                            text_length: extracted.full_text.length
-                        }
-                    });
-
-                    setExtractionStatus(file.name, "success");
-                } catch (err) {
-                    // Check if we have manual text already
-                    if (manualTexts[file.name]) {
-                        extractedData.push({
-                            extractedText: manualTexts[file.name],
-                            metadata: {
-                                paper_id: Math.random().toString(36).substring(7),
-                                title: file.name.replace(".pdf", ""),
-                                authors: ["Unknown"],
-                                year: new Date().getFullYear(),
-                                text_length: manualTexts[file.name].length
-                            }
-                        });
-                        setExtractionStatus(file.name, "success");
-                    } else {
-                        console.error(`Extraction failed for ${file.name}:`, err);
-                        setExtractionStatus(file.name, "error");
-                        const errorMessage = err instanceof Error ? err.message : "Extraction failed";
-                        setError(`Failed to process ${file.name}: ${errorMessage}`);
-                        return; // Stop processing batch
-                    }
-                }
-            }
-
-            // Status transition: extracting -> uploading (handled by mutation)
-            const analysisId = await uploadMutation.mutateAsync(extractedData);
-
-            // On success, navigate to dashboard
-            router.push(`/dashboard?id=${analysisId}`);
-
-            // On success, the hook sets status to 'ready' in Firestore and we redirect or show results
-            setUIState({ isAnalyzing: false });
-        } catch (err) {
-            console.error(err);
-            const errorMessage = err instanceof Error ? err.message : "Failed to process PDFs.";
-            setError(`${errorMessage}`);
-        } finally {
-            setIsInternalProcessing(false);
-        }
-    };
-
     return (
-        <div className="space-y-6 w-full max-w-2xl mx-auto">
-            {error && (
-                <Alert variant="destructive">
-                    <AlertCircle className="h-4 w-4" />
-                    <AlertTitle>Error</AlertTitle>
-                    <AlertDescription>{error}</AlertDescription>
-                </Alert>
-            )}
-
-            <Card
+        <div className="w-full">
+            <div
                 {...getRootProps()}
                 className={cn(
-                    "relative border-2 border-dashed transition-all duration-200 cursor-pointer p-12 text-center",
-                    isDragActive ? "border-agreement bg-agreement/5" : "border-slate-800 hover:border-slate-700 bg-slate-900/50",
-                    (isInternalProcessing || files.length >= 5) && "opacity-50 cursor-not-allowed"
+                    "border-2 border-dashed rounded-xl p-8 transition-all duration-200 cursor-pointer flex flex-col items-center justify-center text-center gap-4 group",
+                    isDragActive ? "border-agreement bg-agreement/5" : "border-slate-800 bg-slate-900/50 hover:border-slate-700 hover:bg-slate-900",
+                    isUploading && "pointer-events-none opacity-50",
+                    error && "border-red-500/50 bg-red-500/5"
                 )}
             >
                 <input {...getInputProps()} />
-                <div className="flex flex-col items-center gap-4">
-                    <div className="p-4 rounded-full bg-slate-800 text-slate-400">
-                        <Upload className="w-8 h-8" />
+
+                {isUploading ? (
+                    <div className="flex flex-col items-center gap-4 w-full max-w-xs">
+                        <div className="relative">
+                            <Loader2 className="w-10 h-10 text-agreement animate-spin" />
+                        </div>
+                        <div className="space-y-2 w-full">
+                            <Progress value={uploadProgress} className="h-2" />
+                            <p className="text-xs text-slate-400 font-medium animate-pulse">
+                                Extracting Semantic Data with Gemini 1.5 Pro...
+                            </p>
+                        </div>
                     </div>
-                    <div className="space-y-2">
-                        <h3 className="text-xl font-semibold">
-                            {isDragActive ? "Drop papers here" : "Drag & drop research papers"}
-                        </h3>
-                        <p className="text-slate-400">
-                            Support 2-5 PDFs simultaneously (Max 10MB each)
-                        </p>
+                ) : successFile ? (
+                    <div className="flex flex-col items-center gap-3 animate-in fade-in zoom-in duration-300">
+                        <div className="w-12 h-12 rounded-full bg-agreement/20 flex items-center justify-center text-agreement">
+                            <CheckCircle2 className="w-6 h-6" />
+                        </div>
+                        <div>
+                            <p className="text-agreement font-bold">Extraction Complete</p>
+                            <p className="text-xs text-slate-500">{successFile}</p>
+                        </div>
                     </div>
-                </div>
-            </Card>
+                ) : (
+                    <>
+                        <div className={cn(
+                            "w-12 h-12 rounded-full flex items-center justify-center transition-colors",
+                            isDragActive ? "bg-agreement text-slate-950" : "bg-slate-800 text-slate-400 group-hover:bg-slate-800 group-hover:text-white"
+                        )}>
+                            <Upload className="w-6 h-6" />
+                        </div>
+                        <div className="space-y-1">
+                            <p className="font-semibold text-slate-300">
+                                {isDragActive ? "Drop PDF here" : "Drag & drop research paper"}
+                            </p>
+                            <p className="text-xs text-slate-500">
+                                Supports text, tables, and charts (Max 10MB)
+                            </p>
+                        </div>
+                    </>
+                )}
+            </div>
 
-            {files.length > 0 && (
-                <div className="space-y-3">
-                    {files.map((file) => (
-                        <Card key={file.name} className="bg-slate-900 border-slate-800 p-4">
-                            <div className="flex items-center justify-between gap-4">
-                                <div className="flex items-center gap-3 overflow-hidden">
-                                    <FileText className={cn(
-                                        "w-5 h-5 shrink-0",
-                                        extractionStatus[file.name] === "success" ? "text-agreement" : "text-blue-400"
-                                    )} />
-                                    <span className="truncate text-sm font-medium">{file.name}</span>
-                                    <span className="text-xs text-slate-500 shrink-0">
-                                        {(file.size / (1024 * 1024)).toFixed(2)} MB
-                                    </span>
-                                </div>
-                                {!isInternalProcessing && (
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="shrink-0 hover:text-contradiction"
-                                        onClick={() => removeFile(file.name)}
-                                    >
-                                        <X className="w-4 h-4" />
-                                    </Button>
-                                )}
-                            </div>
-
-                            {extractionStatus[file.name] === "loading" && (
-                                <div className="mt-3 space-y-1">
-                                    <div className="flex justify-between text-[10px] text-slate-400">
-                                        <span>Extracting Text...</span>
-                                    </div>
-                                    <Progress value={45} className="h-1 animate-pulse" />
-                                </div>
-                            )}
-
-                            {extractionStatus[file.name] === "error" && (
-                                <div className="mt-2 space-y-2">
-                                    <p className="text-[10px] text-contradiction flex items-center gap-1">
-                                        <AlertCircle className="w-3 h-3" /> Extraction failed: {extractionErrors[file.name]}
-                                    </p>
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        className="h-7 text-[10px] border-contradiction/50 text-contradiction hover:bg-contradiction/10"
-                                        onClick={() => {
-                                            setTempManualText(manualTexts[file.name] || "");
-                                            setShowManualPaste(file.name);
-                                        }}
-                                    >
-                                        Paste Text Manually
-                                    </Button>
-                                    {manualTexts[file.name] && (
-                                        <p className="text-[10px] text-agreement flex items-center gap-1">
-                                            ✓ Manual text provided ({manualTexts[file.name].length} chars)
-                                        </p>
-                                    )}
-                                </div>
-                            )}
-                        </Card>
-                    ))}
-
-                    <div className="pt-4 flex justify-between items-center">
-                        <Button variant="ghost" onClick={reset} disabled={isInternalProcessing} className="text-slate-400">
-                            Clear All
-                        </Button>
-                        <Button
-                            className="bg-agreement text-slate-950 font-bold px-8 hover:bg-agreement/90"
-                            disabled={files.length < 2 || isInternalProcessing}
-                            onClick={handleStartAnalysis}
-                        >
-                            {isInternalProcessing ? (
-                                <div className="flex items-center gap-2">
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                    <span>
-                                        {uploadMutation.isPending ? "Uploading..." :
-                                            files.some(f => extractionStatus[f.name] === 'loading') ? "Extracting..." :
-                                                "Synthesizing..."}
-                                    </span>
-                                </div>
-                            ) : (
-                                "Start Synthesis"
-                            )}
-                        </Button>
-                    </div>
-                </div>
+            {error && (
+                <Alert variant="destructive" className="mt-4 bg-red-500/10 border-red-500/20 text-red-400">
+                    <AlertCircle className="h-4 w-4" />
+                    <AlertTitle>Upload Failed</AlertTitle>
+                    <AlertDescription>{error}</AlertDescription>
+                </Alert>
             )}
-            {/* Manual Paste Dialog */}
-            <Dialog open={!!showManualPaste} onOpenChange={() => setShowManualPaste(null)}>
-                <DialogContent className="sm:max-w-[600px] bg-slate-950 border-slate-800">
-                    <DialogHeader>
-                        <DialogTitle>Manual Text Input</DialogTitle>
-                        <DialogDescription className="text-slate-400">
-                            Automated extraction failed for <strong>{showManualPaste}</strong>.
-                            Please copy and paste the text content from the PDF below to continue.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <div className="py-4">
-                        <Textarea
-                            placeholder="Paste text here... (Min 50 characters)"
-                            className="min-h-[300px] bg-slate-900 border-slate-700 font-mono text-sm"
-                            value={tempManualText}
-                            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setTempManualText(e.target.value)}
-                        />
-                    </div>
-                    <DialogFooter>
-                        <Button variant="ghost" onClick={() => setShowManualPaste(null)}>Cancel</Button>
-                        <Button
-                            className="bg-agreement text-slate-950 font-bold"
-                            disabled={tempManualText.length < 50}
-                            onClick={() => {
-                                if (showManualPaste) {
-                                    setManualText(showManualPaste, tempManualText);
-                                    setExtractionStatus(showManualPaste, "idle"); // Reset status so they can try start analysis again
-                                    setShowManualPaste(null);
-                                }
-                            }}
-                        >
-                            Save Manual Text
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
         </div>
     );
 }

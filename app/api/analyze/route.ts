@@ -145,7 +145,10 @@ export async function POST(req: NextRequest) {
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const result = (await Promise.race([
-          geminiModel.generateContent(prompt),
+          geminiModel.generateContent({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json" }
+          }),
           new Promise((_, reject) => setTimeout(() => reject(new Error("Analysis timed out. Try with fewer papers.")), 60000))
         ])) as { response: { text: () => string } };
 
