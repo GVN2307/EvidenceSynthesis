@@ -24,14 +24,20 @@ interface EvidenceQualityProps {
 }
 
 export function EvidenceQuality({ synthesisResult, papers }: EvidenceQualityProps) {
-    // 1. Quality Scores Data (Mocked/Random as per original)
-    const qualityData = papers.map(p => ({
-        name: p.id,
-        score: Math.random() * 0.4 + 0.6,
-        title: p.title
-    }));
+    // 1. Quality Scores Data (Derived from Paper Confidence)
+    const qualityData = papers.map(p => {
+        const avgConfidence = p.keyFindings.length > 0
+            ? p.keyFindings.reduce((sum, f) => sum + f.confidence, 0) / p.keyFindings.length
+            : 0.7; // Fallback
 
-    // 2. Risk of Bias Data (Dimensions)
+        return {
+            name: p.id,
+            score: avgConfidence,
+            title: p.title
+        };
+    });
+
+    // 2. Risk of Bias Data (Dimensions) - Mocked for now as we don't have granular bias data in DemoPaper
     const biasData = [
         { subject: 'Funding Bias', A: 0.8, fullMark: 1.0 },
         { subject: 'Small Sample', A: 0.6, fullMark: 1.0 },
@@ -47,8 +53,13 @@ export function EvidenceQuality({ synthesisResult, papers }: EvidenceQualityProp
             acc[type] = { count: 0, qualitySum: 0 };
         }
         acc[type].count += 1;
-        // Mock quality for the type
-        acc[type].qualitySum += (Math.random() * 0.3 + 0.7);
+
+        // Calculate quality from findings
+        const paperQuality = paper.keyFindings.length > 0
+            ? paper.keyFindings.reduce((sum, f) => sum + f.confidence, 0) / paper.keyFindings.length
+            : 0.7;
+
+        acc[type].qualitySum += paperQuality;
         return acc;
     }, {} as Record<string, { count: number, qualitySum: number }>);
 

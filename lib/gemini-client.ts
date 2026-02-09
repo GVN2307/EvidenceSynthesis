@@ -3,18 +3,18 @@ import { DemoPaper, DemoSynthesis } from "@/types/demo";
 
 // Use environment variable or prompt user in real app.
 // For this demo, we assume the user provides it or it's in .env.local
-const API_KEY = process.env.NEXT_PUBLIC_GEMINI_API_KEY || "";
+export async function synthesizePapersClientSide(papers: DemoPaper[], topic?: string, apiKeyOverride?: string): Promise<DemoSynthesis> {
+    const apiKey = apiKeyOverride || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
 
-const genAI = new GoogleGenerativeAI(API_KEY);
-const model = genAI.getGenerativeModel({
-    model: "gemini-1.5-flash",
-    generationConfig: { responseMimeType: "application/json" }
-});
-
-export async function synthesizePapersClientSide(papers: DemoPaper[], topic?: string): Promise<DemoSynthesis> {
-    if (!API_KEY) {
-        throw new Error("Missing Gemini API Key. Please add NEXT_PUBLIC_GEMINI_API_KEY to .env.local");
+    if (!apiKey) {
+        throw new Error("Missing Gemini API Key. Please provide it in the UI or add NEXT_PUBLIC_GEMINI_API_KEY to .env.local");
     }
+
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const model = genAI.getGenerativeModel({
+        model: "gemini-1.5-flash",
+        generationConfig: { responseMimeType: "application/json" }
+    });
 
     const prompt = `
     SYSTEM: You are an extreme-fidelity evidence synthesis engine.

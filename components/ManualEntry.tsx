@@ -20,8 +20,12 @@ export function ManualEntry() {
     const [papers, setPapers] = useState<PaperInput[]>([
         { id: "1", title: "", text: "" }
     ]);
+    const [apiKey, setApiKey] = useState("");
     const [isProcessing, setIsProcessing] = useState(false);
     const router = useRouter();
+
+    const envApiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+    const showApiKeyInput = !envApiKey;
 
     // Store actions
     const setStorePapers = useDemoStore((state) => state.loadDemoData); // We might need a proper setPapers action, but loadDemoData is for demo.
@@ -59,6 +63,12 @@ export function ManualEntry() {
                 return;
             }
 
+            if (showApiKeyInput && !apiKey) {
+                alert("Please enter a Gemini API Key to proceed.");
+                setIsProcessing(false);
+                return;
+            }
+
             // Convert to DemoPaper format
             const demoPapers: DemoPaper[] = validPapers.map((p, i) => ({
                 id: p.id,
@@ -79,7 +89,7 @@ export function ManualEntry() {
             demoPapers.forEach(p => addPaperToStore(p));
 
             // Run Client-Side Synthesis
-            const result = await synthesizePapersClientSide(demoPapers);
+            const result = await synthesizePapersClientSide(demoPapers, "Manual Synthesis", apiKey);
             setSynthesis(result);
 
             router.push('/dashboard');
@@ -97,6 +107,20 @@ export function ManualEntry() {
                 <div>
                     <h3 className="text-xl font-bold text-white mb-1">Manual Research Entry</h3>
                     <p className="text-sm text-slate-400">Add 2-5 papers to generate a synthesis (Client-Side).</p>
+                    {showApiKeyInput && (
+                        <div className="mt-4">
+                            <input
+                                type="password"
+                                placeholder="Enter Gemini API Key (Required)"
+                                className="bg-slate-950 border border-slate-800 rounded-md px-4 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-agreement/50 w-full max-w-xs"
+                                value={apiKey}
+                                onChange={e => setApiKey(e.target.value)}
+                            />
+                            <p className="text-[10px] text-slate-500 mt-1">
+                                Key is only used for this session and not stored.
+                            </p>
+                        </div>
+                    )}
                 </div>
 
                 <div className="flex items-center gap-3">

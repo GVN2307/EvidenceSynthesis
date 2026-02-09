@@ -44,6 +44,3 @@ EvidenceSynthesis is a research intelligence platform that transforms the tediou
 Powered by Gemini 3.0 Pro, the system automatically detects quantitative claims, identifies methodological contradictions, and flags potential biases. Within 60 seconds, it constructs an "Agreement Map"—a network graph visualizing how studies concur or conflict. The platform's standout "What If" mode allows researchers to perform sensitivity analysis by exclusion, revealing how removing a single outlier study (e.g., a small sample or industry-funded trial) changes the global conclusion.
 
 Built for the speed of modern evidence-based medicine and policy-making, EvidenceSynthesis features a high-fidelity dashboard built with Next.js, React Flow, and Recharts. It provides a "Confidence Score" for every finding, calibrated to distinguish between strong consensus and speculative trends. Whether you're a clinician reconciling conflicting trials or a student mapping a new field, EvidenceSynthesis provides the clarity needed to make data-driven decisions.
-
----
-*Created with ❤️ by Antigravity*

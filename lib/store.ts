@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DemoPaper, DemoSynthesis } from '@/types/demo';
-import { CAFFEINE_PAPERS } from './demo-data';
+import { CAFFEINE_PAPERS, DEMO_SYNTHESIS } from './demo-data';
 
 interface DemoStore {
     papers: DemoPaper[];
@@ -24,7 +24,7 @@ export const useDemoStore = create<DemoStore>()(
             isAnalyzing: false,
 
             loadDemoData: () => {
-                set({ papers: CAFFEINE_PAPERS, synthesis: null });
+                set({ papers: CAFFEINE_PAPERS, synthesis: DEMO_SYNTHESIS });
             },
 
             addPaper: (paper) => set((state) => ({ papers: [...state.papers, paper] })),

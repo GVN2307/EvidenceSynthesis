@@ -4,7 +4,7 @@ import { useDemoStore } from "@/lib/store";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, AlertCircle, FileText, Share2, Download, Zap } from "lucide-react";
+import { AlertCircle, FileText, Share2, Download, Zap, Check } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { AgreementGraph } from "@/components/AgreementGraph";
 import { ContradictionCard } from "@/components/ContradictionCard";
@@ -18,6 +18,7 @@ export default function AnalysisDashboard() {
     const synthesis = useDemoStore((state) => state.synthesis);
     const papers = useDemoStore((state) => state.papers);
     const [activeTab, setActiveTab] = useState("agreement");
+    const [isCopied, setIsCopied] = useState(false);
     const router = useRouter();
 
     // Redirect if no data
@@ -52,6 +53,17 @@ export default function AnalysisDashboard() {
     }
 
     const confidencePercentage = Math.round(synthesis.synthesisConfidence * 100);
+
+    const handleExport = () => {
+        window.print();
+    };
+
+    const handleShare = () => {
+        const url = window.location.href;
+        navigator.clipboard.writeText(url);
+        setIsCopied(true);
+        setTimeout(() => setIsCopied(false), 2000);
+    };
 
     return (
         <div className="min-h-screen bg-[#0a0a0f] text-[#f8fafc] p-6 lg:p-10">
@@ -122,11 +134,11 @@ export default function AnalysisDashboard() {
 
                     <div className="flex items-center gap-3">
                         {/* WhatIfAnalysis disabled for demo version */}
-                        <Button variant="outline" size="sm" className="bg-slate-900 border-slate-800 gap-2">
+                        <Button variant="outline" size="sm" onClick={handleExport} className="bg-slate-900 border-slate-800 gap-2">
                             <Download className="w-4 h-4" /> Export Report
                         </Button>
-                        <Button variant="outline" size="sm" className="bg-slate-900 border-slate-800">
-                            <Share2 className="w-4 h-4" />
+                        <Button variant="outline" size="sm" onClick={handleShare} className="bg-slate-900 border-slate-800 transition-all duration-300 w-9">
+                            {isCopied ? <Check className="w-4 h-4 text-green-500" /> : <Share2 className="w-4 h-4" />}
                         </Button>
                     </div>
                 </div>
@@ -155,7 +167,7 @@ export default function AnalysisDashboard() {
                                                 <div className="flex -space-x-2">
                                                     {f.supportingPapers.map((pid, j) => (
                                                         <div key={j} className="w-6 h-6 rounded-full bg-slate-700 border border-slate-900 flex items-center justify-center text-[10px]">
-                                                            {pid} // Display full ID? Or simplified?
+                                                            {pid}
                                                         </div>
                                                     ))}
                                                 </div>

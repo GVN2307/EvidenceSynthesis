@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import ReactFlow, {
     Background,
     Controls,
@@ -10,6 +10,14 @@ import ReactFlow, {
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { DemoSynthesis, DemoPaper } from '@/types/demo';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
 
 interface AgreementGraphProps {
     synthesisResult: DemoSynthesis;
@@ -17,6 +25,8 @@ interface AgreementGraphProps {
 }
 
 export function AgreementGraph({ synthesisResult, papers }: AgreementGraphProps) {
+    const [selectedPaper, setSelectedPaper] = useState<DemoPaper | null>(null);
+
     const { nodes, edges } = useMemo(() => {
         // 1. Create Nodes (Papers)
         const initialNodes: Node[] = papers.map((paper, index) => {
@@ -92,6 +102,12 @@ export function AgreementGraph({ synthesisResult, papers }: AgreementGraphProps)
                 fitView
                 className="bg-[#0a0a0f]"
                 proOptions={{ hideAttribution: true }}
+                onNodeClick={(event, node) => {
+                    const paper = papers.find(p => p.id === node.id);
+                    if (paper) {
+                        setSelectedPaper(paper);
+                    }
+                }}
             >
                 <Background color="#1e293b" gap={20} />
                 <Controls />
@@ -108,6 +124,35 @@ export function AgreementGraph({ synthesisResult, papers }: AgreementGraphProps)
                     <span className="text-[10px] text-slate-400">Direct Contradiction</span>
                 </div>
             </div>
+
+            <Dialog open={!!selectedPaper} onOpenChange={(open) => !open && setSelectedPaper(null)}>
+                <DialogContent className="bg-slate-900 border-slate-800 text-slate-100 sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle className="leading-snug text-lg">{selectedPaper?.title}</DialogTitle>
+                        <DialogDescription className="text-slate-400">
+                            {selectedPaper?.authors.join(", ")} • {selectedPaper?.year} • {selectedPaper?.studyType?.toUpperCase()}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4 mt-2">
+                        <div className="bg-slate-950 p-4 rounded-lg border border-slate-800 max-h-[300px] overflow-y-auto custom-scrollbar">
+                            <p className="text-sm text-slate-300 leading-relaxed max-w-full break-words">
+                                {selectedPaper?.fullText
+                                    ? (selectedPaper.fullText.length > 500 ? selectedPaper.fullText.substring(0, 500) + "..." : selectedPaper.fullText)
+                                    : "No text available."}
+                            </p>
+                        </div>
+
+                        {selectedPaper?.keyFindings && selectedPaper.keyFindings.length > 0 && (
+                            <div>
+                                <h4 className="font-bold text-xs text-slate-500 uppercase tracking-widest mb-2">Key Finding</h4>
+                                <div className="bg-agreement/10 border border-agreement/20 p-3 rounded text-sm text-agreement">
+                                    {selectedPaper.keyFindings[0].claim}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
