@@ -63,17 +63,57 @@ export async function synthesizePapersClientSide(
     {
       "id": "generated-id",
       "topic": "${topic || "General Synthesis"}",
-      "papers": [],
-      "contradictions": [],
-      "agreedFindings": [],
-      "evidenceGaps": [],
+      "papers": [
+        {
+          "id": "paper_id",
+          "title": "paper title",
+          "authors": ["Author name"],
+          "year": 2024,
+          "studyType": "RCT",
+          "sampleSize": 100,
+          "population": "study population description",
+          "keyFindings": [
+            {
+              "claim": "specific quantitative claim",
+              "outcome": "measured outcome",
+              "effectSize": "medium",
+              "pValue": "p<0.05",
+              "confidence": 0.90
+            }
+          ],
+          "methodology": "methodology description",
+          "limitations": ["limitation 1"],
+          "fullText": ""
+        }
+      ],
+      "contradictions": [
+        {
+          "id": "c1",
+          "outcome": "disputed outcome",
+          "paperA": { "id": "paper_id", "claim": "claim A", "evidence": "direct quote or evidence A" },
+          "paperB": { "id": "paper_id", "claim": "claim B", "evidence": "direct quote or evidence B" },
+          "rootCause": "Study Design & Population Mismatch",
+          "resolution": "reconciliation details",
+          "confidenceInResolution": 0.85
+        }
+      ],
+      "agreedFindings": [
+        {
+          "claim": "shared finding description",
+          "supportingPapers": ["paper_id_1", "paper_id_2"],
+          "confidence": 0.95
+        }
+      ],
+      "evidenceGaps": ["evidence gap 1"],
       "methodologyComparison": {
-         "studyTypes": [],
-         "riskOfBias": []
+         "studyTypes": [
+           { "type": "RCT", "count": 1, "averageQuality": 0.90 }
+         ],
+         "riskOfBias": ["bias issue 1"]
       },
       "synthesisConfidence": 0.88,
       "keyRecommendation": "summary recommendation...",
-      "uncertaintyFlags": []
+      "uncertaintyFlags": ["uncertainty factor 1"]
     }
     `;
 
@@ -120,7 +160,7 @@ export async function synthesizePapersClientSide(
 
         const genAI = new GoogleGenerativeAI(apiKey!);
         const model = genAI.getGenerativeModel({
-            model: "gemini-1.5-flash",
+            model: "gemini-3.5-flash",
             generationConfig: { responseMimeType: "application/json" }
         });
 
@@ -130,7 +170,14 @@ export async function synthesizePapersClientSide(
     }
 
     try {
-        const json = JSON.parse(textResponse);
+        let cleanStr = textResponse.trim();
+        if (cleanStr.startsWith("```")) {
+            cleanStr = cleanStr.replace(/^```(json)?/, "").replace(/```$/, "").trim();
+        }
+        // Remove trailing commas before closing braces/brackets
+        cleanStr = cleanStr.replace(/,\s*([\]}])/g, "$1");
+        
+        const json = JSON.parse(cleanStr);
         // If the model didn't fill in the fullText of papers (we told it to keep it as ""),
         // we copy the original fullText back so the UI can reference it.
         if (json.papers && json.papers.length > 0) {

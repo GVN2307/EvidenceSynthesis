@@ -14,3 +14,4 @@ ui-debug.log
 .env
 tsconfig.tsbuildinfo
 .gemini
+scripts/test_results/
