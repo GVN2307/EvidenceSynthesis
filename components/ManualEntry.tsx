@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useDemoStore } from "@/lib/store";
 import { Card } from "@/components/ui/card";
-import { FileText, Loader2, Plus, Trash2, Type, AlertCircle } from "lucide-react";
+import { FileText, Loader2, Plus, Trash2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from "next/navigation";
@@ -24,22 +24,20 @@ export function ManualEntry() {
     ]);
     const [apiKey, setApiKey] = useState("");
     const [isProcessing, setIsProcessing] = useState(false);
+    const [engineType, setEngineType] = useState<"gemini" | "webgpu">("gemini");
+    const [progressStatus, setProgressStatus] = useState("");
     const router = useRouter();
 
     const envApiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
     const showApiKeyInput = !envApiKey;
 
-    // Store actions
-    const setStorePapers = useDemoStore((state) => state.loadDemoData); // We might need a proper setPapers action, but loadDemoData is for demo.
-    // Actually we need to add papers to store. 
-    // Let's use the persistence of the store.
     const addPaperToStore = useDemoStore((state) => state.addPaper);
     const setSynthesis = useDemoStore((state) => state.setSynthesis);
     const resetStore = useDemoStore((state) => state.reset);
 
     const addPaperInput = () => {
         if (papers.length < 5) {
-            setPapers([...papers, { id: Math.random().toString(36).substr(2, 9), title: "", text: "" }]);
+            setPapers([...papers, { id: Math.random().toString(36).substring(2, 11), title: "", text: "" }]);
         }
     };
 
@@ -47,10 +45,12 @@ export function ManualEntry() {
         setPapers(papers.filter((_, i) => i !== index));
     };
 
-    const updatePaper = (index: number, field: keyof PaperInput, value: any) => {
+    const updatePaper = (index: number, field: keyof PaperInput, value: string | boolean) => {
         const newPapers = [...papers];
-        // @ts-ignore
-        newPapers[index][field] = value;
+        newPapers[index] = {
+            ...newPapers[index],
+            [field]: value
+        };
         setPapers(newPapers);
     };
 
@@ -71,17 +71,12 @@ export function ManualEntry() {
 
             // Update paper with extracted text
             const newPapers = [...papers];
-            // @ts-ignore
-            newPapers[index].text = text;
-
-            // Auto-fill title if empty
-            // @ts-ignore
-            if (!newPapers[index].title) {
-                // @ts-ignore
-                newPapers[index].title = metadata.title;
-            }
-            // @ts-ignore
-            newPapers[index].isLoading = false;
+            newPapers[index] = {
+                ...newPapers[index],
+                text,
+                title: newPapers[index].title || metadata.title,
+                isLoading: false
+            };
 
             setPapers(newPapers);
         } catch (err) {
@@ -94,6 +89,7 @@ export function ManualEntry() {
 
     const handleStartAnalysis = async () => {
         setIsProcessing(true);
+        setProgressStatus("Preparing papers...");
         try {
             const validPapers = papers.filter(p => p.text.length > 50);
 
@@ -103,20 +99,20 @@ export function ManualEntry() {
                 return;
             }
 
-            if (showApiKeyInput && !apiKey) {
+            if (engineType === "gemini" && showApiKeyInput && !apiKey) {
                 alert("Please enter a Gemini API Key to proceed.");
                 setIsProcessing(false);
                 return;
             }
 
-            // Convert to DemoPaper format
+            // Convert to DemoPaper format (placeholders to be overwritten by LLM)
             const demoPapers: DemoPaper[] = validPapers.map((p, i) => ({
-                id: p.id,
+                id: `p${i + 1}`,
                 title: p.title || `Paper ${i + 1}`,
                 fullText: p.text,
                 authors: ["User Submitted"],
                 year: new Date().getFullYear(),
-                studyType: 'review', // Default fallback
+                studyType: 'review', // Fallback
                 sampleSize: 0,
                 population: "Unknown",
                 keyFindings: [],
@@ -124,12 +120,20 @@ export function ManualEntry() {
                 limitations: []
             }));
 
-            // Reset store and add new papers
+            // Reset store
             resetStore();
-            demoPapers.forEach(p => addPaperToStore(p));
 
-            // Run Client-Side Synthesis
-            const result = await synthesizePapersClientSide(demoPapers, "Manual Synthesis", apiKey);
+            // Run Client-Side Synthesis (either local WebGPU or Gemini Cloud)
+            const result = await synthesizePapersClientSide(
+                demoPapers,
+                "Manual Synthesis",
+                apiKey,
+                engineType,
+                (status) => setProgressStatus(status)
+            );
+
+            // Add the papers that were parsed by the LLM back to the store
+            result.papers.forEach(p => addPaperToStore(p));
             setSynthesis(result);
 
             router.push('/dashboard');
@@ -139,32 +143,57 @@ export function ManualEntry() {
             alert(`Synthesis Error: ${errorMessage}\n\nPlease check console for full details.`);
         } finally {
             setIsProcessing(false);
+            setProgressStatus("");
         }
     };
 
     return (
         <div className="space-y-6 w-full max-w-4xl mx-auto">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center bg-slate-900/50 p-6 rounded-xl border border-slate-800 gap-4">
-                <div>
-                    <h3 className="text-xl font-bold text-white mb-1">Manual Research Entry</h3>
-                    <p className="text-sm text-slate-400">Add 2-5 papers to generate a synthesis (Client-Side).</p>
-                    {showApiKeyInput && (
-                        <div className="mt-4">
-                            <input
-                                type="password"
-                                placeholder="Enter Gemini API Key (Required)"
-                                className="bg-slate-950 border border-slate-800 rounded-md px-4 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-agreement/50 w-full max-w-xs"
-                                value={apiKey}
-                                onChange={e => setApiKey(e.target.value)}
-                            />
-                            <p className="text-[10px] text-slate-500 mt-1">
-                                Key is only used for this session and not stored.
-                            </p>
+                <div className="flex-1 w-full space-y-4">
+                    <div>
+                        <h3 className="text-xl font-bold text-white mb-1">Manual Research Entry</h3>
+                        <p className="text-sm text-slate-400">Add 2-5 papers to generate a synthesis (Client-Side).</p>
+                    </div>
+
+                    <div className="flex flex-col md:flex-row gap-4 items-start md:items-center">
+                        <div className="flex flex-col gap-1 w-full max-w-xs">
+                            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Select LLM Engine</label>
+                            <select
+                                value={engineType}
+                                onChange={(e) => setEngineType(e.target.value as "gemini" | "webgpu")}
+                                className="bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs text-white focus:outline-none focus:ring-1 focus:ring-agreement/50"
+                            >
+                                <option value="gemini">Cloud Engine (Gemini 1.5 Flash - Free Tier)</option>
+                                <option value="webgpu">Local Browser Engine (WebGPU Llama 3.2 - 100% Free)</option>
+                            </select>
+                        </div>
+
+                        {engineType === "gemini" && showApiKeyInput && (
+                            <div className="flex-1 w-full">
+                                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Gemini API Key</label>
+                                <input
+                                    type="password"
+                                    placeholder="Enter Gemini API Key (Required)"
+                                    className="bg-slate-950 border border-slate-800 rounded-md px-3 py-2 text-xs text-white focus:outline-none focus:ring-1 focus:ring-agreement/50 w-full"
+                                    value={apiKey}
+                                    onChange={e => setApiKey(e.target.value)}
+                                />
+                                <p className="text-[9px] text-slate-500 mt-1">
+                                    Get a free key from <a href="https://aistudio.google.com/" target="_blank" rel="noreferrer" className="text-agreement hover:underline">Google AI Studio</a>.
+                                </p>
+                            </div>
+                        )}
+                    </div>
+                    
+                    {engineType === "webgpu" && (
+                        <div className="p-3 bg-[#0a0a1a] border border-blue-900/30 rounded-lg text-xs text-slate-300">
+                            ⚡ <strong>WebGPU Mode</strong> runs the model entirely in your browser using your local graphics card. On your first run, it will download and cache the model (~600MB). Requires a WebGPU compatible browser (Chrome, Edge, Opera).
                         </div>
                     )}
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 self-end md:self-center">
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                         {papers.length}/5 Papers Added
                     </span>
@@ -255,7 +284,7 @@ export function ManualEntry() {
                 ))}
             </div>
 
-            <div className="flex justify-center pt-8 border-t border-slate-800/50">
+            <div className="flex flex-col items-center justify-center pt-8 border-t border-slate-800/50 gap-4">
                 <Button
                     size="lg"
                     className="bg-agreement text-slate-950 font-bold px-12 py-6 text-lg hover:bg-agreement/90 transition-transform hover:scale-105 shadow-[0_0_20px_-5px_rgba(0,255,157,0.3)]"
@@ -265,23 +294,25 @@ export function ManualEntry() {
                     {isProcessing ? (
                         <div className="flex items-center gap-2">
                             <Loader2 className="w-5 h-5 animate-spin" />
-                            <span>Synthesizing (Client-Side)...</span>
+                            <span>Synthesizing...</span>
                         </div>
                     ) : (
                         "Synthesize Evidence"
                     )}
                 </Button>
+
+                {isProcessing && progressStatus && (
+                    <div className="text-xs text-agreement font-mono animate-pulse bg-slate-950 border border-slate-800/85 px-4 py-3 rounded-lg w-full max-w-md text-center">
+                        Status: {progressStatus}
+                    </div>
+                )}
             </div>
 
             <div className="flex items-center justify-center gap-2 text-slate-500 text-xs mt-4">
                 <AlertCircle className="w-3 h-3" />
-                <span>Process runs entirely in your browser. API Key required for manual entry.</span>
+                <span>Process runs entirely in your browser.</span>
             </div>
 
         </div>
     );
-}
-
-function cn(...classes: (string | undefined | null | false)[]) {
-    return classes.filter(Boolean).join(' ');
 }

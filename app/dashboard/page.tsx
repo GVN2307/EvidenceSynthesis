@@ -4,12 +4,13 @@ import { useDemoStore } from "@/lib/store";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { AlertCircle, FileText, Share2, Download, Zap, Check } from "lucide-react";
-import { Progress } from "@/components/ui/progress";
+import { FileText, Share2, Download, Zap, Check } from "lucide-react";
 import { AgreementGraph } from "@/components/AgreementGraph";
 import { ContradictionCard } from "@/components/ContradictionCard";
 import { EvidenceQuality } from "@/components/EvidenceQuality";
 import { RawSynthesis } from "@/components/RawSynthesis";
+import { WhatIfAnalysis } from "@/components/WhatIfAnalysis";
+import { TourMode } from "@/components/TourMode";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -19,6 +20,7 @@ export default function AnalysisDashboard() {
     const papers = useDemoStore((state) => state.papers);
     const [activeTab, setActiveTab] = useState("agreement");
     const [isCopied, setIsCopied] = useState(false);
+    const [excludedPaperIds, setExcludedPaperIds] = useState<string[]>([]);
     const router = useRouter();
 
     // Redirect if no data
@@ -52,7 +54,24 @@ export default function AnalysisDashboard() {
         );
     }
 
-    const confidencePercentage = Math.round(synthesis.synthesisConfidence * 100);
+    // Dynamic filtering based on excluded papers
+    const filteredPapers = papers.filter((p) => !excludedPaperIds.includes(p.id));
+
+    const filteredSynthesis = {
+        ...synthesis,
+        papers: filteredPapers,
+        agreedFindings: synthesis.agreedFindings.filter((finding) =>
+            finding.supportingPapers.some((pid) => !excludedPaperIds.includes(pid))
+        ),
+        contradictions: synthesis.contradictions.filter(
+            (c) => !excludedPaperIds.includes(c.paperA.id) && !excludedPaperIds.includes(c.paperB.id)
+        ),
+        synthesisConfidence: papers.length > 0 
+            ? Math.max(0.1, synthesis.synthesisConfidence * (filteredPapers.length / papers.length))
+            : synthesis.synthesisConfidence
+    };
+
+    const confidencePercentage = Math.round(filteredSynthesis.synthesisConfidence * 100);
 
     const handleExport = () => {
         window.print();
@@ -66,16 +85,19 @@ export default function AnalysisDashboard() {
     };
 
     return (
-        <div className="min-h-screen bg-[#0a0a0f] text-[#f8fafc] p-6 lg:p-10">
+        <div className="min-h-screen bg-[#0a0a0f] text-[#f8fafc] p-6 lg:p-10 relative font-sans">
+            {/* Onboarding tour */}
+            <TourMode />
+
             {/* Header */}
             <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10">
                 <div className="space-y-2">
                     <div className="flex items-center gap-3">
                         <Badge variant="outline" className="border-primary/50 text-primary bg-primary/5 px-3 py-1">
-                            {synthesis.topic?.toUpperCase() || "EVIDENCE SYNTHESIS"}
+                            {filteredSynthesis.topic?.toUpperCase() || "EVIDENCE SYNTHESIS"}
                         </Badge>
                         <Badge variant="secondary" className="bg-slate-800 text-slate-300">
-                            {papers.length} Papers
+                            {filteredPapers.length} / {papers.length} Papers Active
                         </Badge>
                     </div>
                     <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
@@ -118,10 +140,10 @@ export default function AnalysisDashboard() {
             <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
                 <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
                     <TabsList className="bg-[#151520] border-slate-800 p-1">
-                        <TabsTrigger value="agreement" className="px-6 py-2.5 data-[state=active]:bg-primary">
+                        <TabsTrigger value="agreement" id="agreement-tab" className="px-6 py-2.5 data-[state=active]:bg-primary">
                             Agreement Map
                         </TabsTrigger>
-                        <TabsTrigger value="contradictions" className="px-6 py-2.5 data-[state=active]:bg-contradiction">
+                        <TabsTrigger value="contradictions" id="contradiction-tab" className="px-6 py-2.5 data-[state=active]:bg-contradiction">
                             Contradictions
                         </TabsTrigger>
                         <TabsTrigger value="quality" className="px-6 py-2.5 data-[state=active]:bg-uncertainty">
@@ -133,7 +155,17 @@ export default function AnalysisDashboard() {
                     </TabsList>
 
                     <div className="flex items-center gap-3">
-                        {/* WhatIfAnalysis disabled for demo version */}
+                        <div id="what-if-mode">
+                            <WhatIfAnalysis
+                                papers={papers}
+                                excludedIds={excludedPaperIds}
+                                onTogglePaper={(id) => {
+                                    setExcludedPaperIds((prev) =>
+                                        prev.includes(id) ? prev.filter((pid) => pid !== id) : [...prev, id]
+                                    );
+                                }}
+                            />
+                        </div>
                         <Button variant="outline" size="sm" onClick={handleExport} className="bg-slate-900 border-slate-800 gap-2">
                             <Download className="w-4 h-4" /> Export Report
                         </Button>
@@ -146,7 +178,7 @@ export default function AnalysisDashboard() {
                 <TabsContent value="agreement" className="mt-0">
                     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 min-h-[600px]">
                         <Card className="lg:col-span-3 bg-[#151520] border-slate-800 overflow-hidden relative">
-                            <AgreementGraph synthesisResult={synthesis} papers={papers} />
+                            <AgreementGraph synthesisResult={filteredSynthesis} papers={filteredPapers} />
                         </Card>
                         <div className="space-y-6">
                             <Card className="bg-primary/5 border-primary/20 p-6 space-y-4">
@@ -154,13 +186,13 @@ export default function AnalysisDashboard() {
                                     <Zap className="w-5 h-5 text-primary" /> Key Verdict
                                 </h3>
                                 <p className="text-sm leading-relaxed text-slate-300 italic">
-                                    &quot;{synthesis.keyRecommendation}&quot;
+                                    &quot;{filteredSynthesis.keyRecommendation}&quot;
                                 </p>
                             </Card>
                             <Card className="bg-[#151520] border-slate-800 p-6">
                                 <h3 className="text-sm font-bold text-slate-400 uppercase mb-4 tracking-widest">Top Agreed Findings</h3>
                                 <div className="space-y-4">
-                                    {synthesis.agreedFindings.slice(0, 3).map((f, i) => (
+                                    {filteredSynthesis.agreedFindings.slice(0, 3).map((f, i) => (
                                         <div key={i} className="space-y-1">
                                             <p className="text-sm font-medium">{f.claim}</p>
                                             <div className="flex items-center gap-2">
@@ -185,8 +217,8 @@ export default function AnalysisDashboard() {
 
                 <TabsContent value="contradictions" className="mt-0">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {synthesis.contradictions.length > 0 ? (
-                            synthesis.contradictions.map((c) => (
+                        {filteredSynthesis.contradictions.length > 0 ? (
+                            filteredSynthesis.contradictions.map((c) => (
                                 <ContradictionCard key={c.id} contradiction={c} />
                             ))
                         ) : (
@@ -194,19 +226,19 @@ export default function AnalysisDashboard() {
                                 <div className="p-4 rounded-full bg-agreement/10 text-agreement w-16 h-16 mx-auto flex items-center justify-center">
                                     <FileText className="w-8 h-8" />
                                 </div>
-                                <h3 className="text-xl font-bold">No High-Confidence Contradictions</h3>
-                                <p className="text-slate-400">All analyzed papers appear to align on core metrics.</p>
+                                <h3 className="text-xl font-bold">No Active Contradictions</h3>
+                                <p className="text-slate-400">All analyzed active papers appear to align on core metrics.</p>
                             </div>
                         )}
                     </div>
                 </TabsContent>
 
                 <TabsContent value="quality" className="mt-0">
-                    <EvidenceQuality synthesisResult={synthesis} papers={papers} />
+                    <EvidenceQuality synthesisResult={filteredSynthesis} papers={filteredPapers} />
                 </TabsContent>
 
                 <TabsContent value="raw" className="mt-0">
-                    <RawSynthesis result={synthesis} />
+                    <RawSynthesis result={filteredSynthesis} />
                 </TabsContent>
             </Tabs>
         </div>

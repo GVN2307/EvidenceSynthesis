@@ -1,3 +1,8 @@
+interface TesseractWorker {
+    recognize: (image: HTMLCanvasElement) => Promise<{ data: { text: string } }>;
+    terminate: () => Promise<void>;
+}
+
 // function to extract text
 export async function extractTextFromPDF(file: File, onProgress?: (progress: number) => void): Promise<string> {
     // Dynamic imports
@@ -15,13 +20,16 @@ export async function extractTextFromPDF(file: File, onProgress?: (progress: num
     let fullText = "";
 
     // Create Tesseract worker only if needed (lazy load)
-    let tesseractWorker: any = null;
+    let tesseractWorker: TesseractWorker | null = null;
 
     for (let i = 1; i <= numPages; i++) {
         const page = await pdf.getPage(i);
         const content = await page.getTextContent();
-        let pageText = content.items.map((item: any) => {
-            if ("str" in item) return item.str;
+        const pageTextItems = content.items as Array<{ str?: string }>;
+        let pageText = pageTextItems.map((item) => {
+            if (item && typeof item === "object" && "str" in item) {
+                return item.str || "";
+            }
             return "";
         }).join(" ");
 
@@ -32,7 +40,8 @@ export async function extractTextFromPDF(file: File, onProgress?: (progress: num
 
             // Initialize worker if not already done
             if (!tesseractWorker) {
-                tesseractWorker = await createWorker("eng");
+                const worker = await createWorker("eng");
+                tesseractWorker = worker as unknown as TesseractWorker;
             }
 
             // Render page to canvas
@@ -47,7 +56,8 @@ export async function extractTextFromPDF(file: File, onProgress?: (progress: num
                     canvasContext: context,
                     viewport: viewport,
                 };
-                await page.render(renderContext as any).promise;
+                // @ts-expect-error - Render parameters vary across pdfjs exports
+                await page.render(renderContext).promise;
                 const { data: { text } } = await tesseractWorker.recognize(canvas);
                 pageText = text;
             }

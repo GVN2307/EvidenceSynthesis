@@ -17,7 +17,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Badge } from "@/components/ui/badge";
 
 interface AgreementGraphProps {
     synthesisResult: DemoSynthesis;
@@ -56,12 +55,11 @@ export function AgreementGraph({ synthesisResult, papers }: AgreementGraphProps)
 
         // Agreement Edges
         synthesisResult.agreedFindings.forEach((finding, fIndex) => {
-            const paperIds = finding.supportingPapers;
+            const paperIds = finding.supportingPapers.filter(pid => papers.some(p => p.id === pid));
             // Connect all papers in the group
             for (let i = 0; i < paperIds.length; i++) {
                 for (let j = i + 1; j < paperIds.length; j++) {
                     const id = `agreement-${fIndex}-${i}-${j}`;
-                    // Avoid duplicate edges between same papers if possible
                     initialEdges.push({
                         id,
                         source: paperIds[i],
@@ -77,18 +75,23 @@ export function AgreementGraph({ synthesisResult, papers }: AgreementGraphProps)
 
         // Contradiction Edges
         synthesisResult.contradictions.forEach((contradiction, cIndex) => {
-            initialEdges.push({
-                id: `contradiction-${cIndex}`,
-                source: contradiction.paperA.id,
-                target: contradiction.paperB.id,
-                label: 'Contradicts!',
-                style: { stroke: '#ef4444', strokeWidth: 3, strokeDasharray: '5,5' },
-                labelStyle: { fill: '#ef4444', fontSize: 8, fontWeight: 'bold' },
-                markerEnd: {
-                    type: MarkerType.ArrowClosed,
-                    color: '#ef4444',
-                },
-            });
+            if (
+                papers.some(p => p.id === contradiction.paperA.id) &&
+                papers.some(p => p.id === contradiction.paperB.id)
+            ) {
+                initialEdges.push({
+                    id: `contradiction-${cIndex}`,
+                    source: contradiction.paperA.id,
+                    target: contradiction.paperB.id,
+                    label: 'Contradicts!',
+                    style: { stroke: '#ef4444', strokeWidth: 3, strokeDasharray: '5,5' },
+                    labelStyle: { fill: '#ef4444', fontSize: 8, fontWeight: 'bold' },
+                    markerEnd: {
+                        type: MarkerType.ArrowClosed,
+                        color: '#ef4444',
+                    },
+                });
+            }
         });
 
         return { nodes: initialNodes, edges: initialEdges };

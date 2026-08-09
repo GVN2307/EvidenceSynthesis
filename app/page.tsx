@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Zap, Beaker, Shield, Rocket, ArrowRight, ExternalLink } from "lucide-react";
-import Link from "next/link";
+import { Zap, Beaker, Shield, Rocket, ArrowRight } from "lucide-react";
 import { ManualEntry } from "@/components/ManualEntry";
 import { useDemoStore } from "@/lib/store";
 

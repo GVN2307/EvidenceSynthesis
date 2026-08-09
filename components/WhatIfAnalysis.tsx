@@ -3,26 +3,21 @@
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Analysis } from "@/types";
+import { DemoPaper } from "@/types/demo";
 import { Switch } from "@/components/ui/switch";
 import { Beaker, TrendingDown, Filter } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface WhatIfAnalysisProps {
-    analysis: Analysis;
+    papers: DemoPaper[];
+    excludedIds: string[];
+    onTogglePaper: (id: string) => void;
 }
 
-export function WhatIfAnalysis({ analysis }: WhatIfAnalysisProps) {
-    const [excludedIds, setExcludedIds] = useState<string[]>([]);
+export function WhatIfAnalysis({ papers, excludedIds, onTogglePaper }: WhatIfAnalysisProps) {
     const [isOpen, setIsOpen] = useState(false);
 
-    const togglePaper = (id: string) => {
-        setExcludedIds(prev =>
-            prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
-        );
-    };
-
-    const impactScore = excludedIds.length > 0 ? (excludedIds.length / analysis.papers.length) * 100 : 0;
+    const impactScore = excludedIds.length > 0 ? (excludedIds.length / papers.length) * 100 : 0;
 
     return (
         <div className="relative">
@@ -57,15 +52,15 @@ export function WhatIfAnalysis({ analysis }: WhatIfAnalysisProps) {
                             <div className="space-y-4">
                                 <p className="text-[10px] text-slate-500 uppercase font-black tracking-widest">Toggle Papers to Recalculate</p>
                                 <div className="space-y-3">
-                                    {analysis.papers.map((p) => (
-                                        <div key={p.paper_id} className="flex items-center justify-between gap-4 p-2 rounded-lg bg-[#0a0a0f] border border-slate-800/50">
+                                    {papers.map((p) => (
+                                        <div key={p.id} className="flex items-center justify-between gap-4 p-2 rounded-lg bg-[#0a0a0f] border border-slate-800/50">
                                             <div className="flex flex-col overflow-hidden">
-                                                <span className="text-[10px] font-mono text-slate-500">#{p.paper_id}</span>
+                                                <span className="text-[10px] font-mono text-slate-500">#{p.id}</span>
                                                 <span className="text-xs font-bold truncate text-slate-300">{p.title}</span>
                                             </div>
                                             <Switch
-                                                checked={!excludedIds.includes(p.paper_id)}
-                                                onCheckedChange={() => togglePaper(p.paper_id)}
+                                                checked={!excludedIds.includes(p.id)}
+                                                onCheckedChange={() => onTogglePaper(p.id)}
                                                 className="data-[state=checked]:bg-agreement"
                                             />
                                         </div>

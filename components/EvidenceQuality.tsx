@@ -132,12 +132,17 @@ export function EvidenceQuality({ synthesisResult, papers }: EvidenceQualityProp
                     </ResponsiveContainer>
                 </div>
                 <div className="flex flex-wrap gap-2 pt-2">
-                    {/* Mocked bias tags since not present in DemoSynthesis */}
-                    {["Selection Bias", "Performance Bias", "Attrition Bias"].map((bias, i) => (
+                    {synthesisResult.methodologyComparison?.riskOfBias?.map((bias, i) => (
                         <div key={i} className="px-2 py-1 rounded bg-contradiction/10 text-contradiction text-[10px] border border-contradiction/20">
                             {bias}
                         </div>
-                    ))}
+                    )) || (
+                        ["Selection Bias", "Performance Bias", "Attrition Bias"].map((bias, i) => (
+                            <div key={i} className="px-2 py-1 rounded bg-contradiction/10 text-contradiction text-[10px] border border-contradiction/20">
+                                {bias}
+                            </div>
+                        ))
+                    )}
                 </div>
             </Card>
 

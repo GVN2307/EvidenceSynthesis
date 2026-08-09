@@ -1,49 +1,34 @@
-const fs = require('fs');
-const path = require('path');
+const { GoogleGenerativeAI } = require("@google/generative-ai");
+require('dotenv').config({ path: '.env.local' });
 
 async function listModels() {
-    // 1. Read API Key from .env.local
-    let apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-        try {
-            const envPath = path.join(__dirname, '..', '.env.local');
-            const envContent = fs.readFileSync(envPath, 'utf-8');
-            const match = envContent.match(/GEMINI_API_KEY=(.+)/);
-            if (match) {
-                apiKey = match[1].trim();
-            }
-        } catch (e) {
-            console.error("Could not read .env.local");
-        }
-    }
+    const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+    console.log("Using API Key:", apiKey ? "FOUND" : "MISSING");
 
-    if (!apiKey) {
-        console.error("No API Key found.");
-        return;
-    }
-
-    // 2. Fetch Models
-    const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`;
-    console.log(`Fetching models from ${url}...`);
+    const genAI = new GoogleGenerativeAI(apiKey);
 
     try {
+        // There isn't a direct listModels on the client instance usually, 
+        // we have to use the model manager if available or just try a standard one.
+        // Actually, the SDK doesn't expose listModels easily in the high-level class.
+        // We can try to hit the REST API directly to list models.
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`;
         const response = await fetch(url);
         const data = await response.json();
 
-        console.log("\n--- AVAILABLE MODELS ---");
-        if (data.models) {
+        if (data.error) {
+            console.error("API Error:", data.error);
+        } else {
+            console.log("Available Models:");
             data.models.forEach(m => {
-                // Filter for generateContent support
-                if (m.supportedGenerationMethods && m.supportedGenerationMethods.includes("generateContent")) {
-                    console.log(`${m.name.replace('models/', '')}`);
+                if (m.name.includes("gemini")) {
+                    console.log(`- ${m.name} (${m.supportedGenerationMethods.join(', ')})`);
                 }
             });
-        } else {
-            console.log("No models found or error:", JSON.stringify(data, null, 2));
         }
-        console.log("\n------------------------");
     } catch (e) {
-        console.error("Error fetching models:", e);
+        console.error("Fetch failed:", e.message);
     }
 }
 

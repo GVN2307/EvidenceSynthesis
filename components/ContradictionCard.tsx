@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { DemoSynthesis } from "@/types/demo"; // Import new type
-import { AlertTriangle, TrendingUp, Minus, Info, FileText } from "lucide-react";
+import { AlertTriangle, FileText } from "lucide-react";
 
 
 interface ContradictionCardProps {
