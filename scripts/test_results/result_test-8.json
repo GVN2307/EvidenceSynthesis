@@ -1,0 +1,111 @@
+{
+  "id": "test-8",
+  "topic": "E-Cigarettes vs. Nicotine Patches for Cessation",
+  "papers": [
+    {
+      "id": "paper-1",
+      "title": "Electronic cigarettes are superior to nicotine replacement therapy for smoking cessation",
+      "authors": [],
+      "year": null,
+      "studyType": "RCT",
+      "sampleSize": 886,
+      "population": "886 participants seeking smoking cessation",
+      "keyFindings": [
+        {
+          "claim": "1-year abstinence rate was 18.0% in the e-cigarette group compared to 9.9% in the nicotine replacement group",
+          "outcome": "1-year smoking abstinence rate",
+          "effectSize": "18.0% vs 9.9%",
+          "pValue": "Not reported",
+          "confidence": 0.9
+        }
+      ],
+      "methodology": "Pragmatic randomized controlled trial comparing e-cigarettes with nicotine replacement therapy (patch/gum)",
+      "limitations": [
+        "Follow-up limited to 1 year",
+        "Open-label study design"
+      ],
+      "fullText": "Abstract: Pragmatic RCT on 886 participants. 1-year abstinence rate was 18.0% in the e-cigarette group compared to 9.9% in the nicotine replacement (patch/gum) group."
+    },
+    {
+      "id": "paper-2",
+      "title": "E-cigarette use is associated with high rates of dual-use and relapse",
+      "authors": [],
+      "year": null,
+      "studyType": "Cohort study",
+      "sampleSize": 1200,
+      "population": "1,200 smokers using e-cigarettes",
+      "keyFindings": [
+        {
+          "claim": "60% of e-cigarette users continued smoking tobacco (dual-use) and showed higher relapse rates at 2 years",
+          "outcome": "Dual-use rate and 2-year relapse rate",
+          "effectSize": "60% dual-use rate",
+          "pValue": "Not reported",
+          "confidence": 0.85
+        }
+      ],
+      "methodology": "Observational cohort study following smokers using e-cigarettes over 2 years",
+      "limitations": [
+        "Observational study design prone to selection bias and confounding",
+        "Self-reported use patterns"
+      ],
+      "fullText": "Abstract: Cohort study on 1,200 smokers. While e-cigarettes helped initial reduction, 60% of users continued smoking tobacco (dual-use) and showed higher relapse rates at 2 years."
+    }
+  ],
+  "contradictions": [
+    {
+      "id": "c1",
+      "outcome": "Long-term smoking cessation and relapse rates",
+      "paperA": {
+        "id": "paper-1",
+        "claim": "E-cigarettes are superior to NRT for 1-year smoking abstinence",
+        "evidence": "1-year abstinence rate was 18.0% in the e-cigarette group compared to 9.9% in the nicotine replacement (patch/gum) group."
+      },
+      "paperB": {
+        "id": "paper-2",
+        "claim": "E-cigarettes lead to high dual-use and increased long-term relapse rates",
+        "evidence": "60% of users continued smoking tobacco (dual-use) and showed higher relapse rates at 2 years."
+      },
+      "rootCause": "Study Design & Population Mismatch",
+      "resolution": "E-cigarettes show efficacy for structured short-term (1-year) cessation in trial settings, but observational long-term (2-year) real-world use reveals high risk of dual-use leading to relapse.",
+      "confidenceInResolution": 0.85
+    }
+  ],
+  "agreedFindings": [
+    {
+      "claim": "E-cigarettes facilitate initial smoking reduction or short-term cessation assistance",
+      "supportingPapers": [
+        "paper-1",
+        "paper-2"
+      ],
+      "confidence": 0.9
+    }
+  ],
+  "evidenceGaps": [
+    "Lack of randomized trials assessing long-term safety and relapse rates beyond 1 year",
+    "Health impacts and cessation trajectory of long-term dual-use versus complete switching"
+  ],
+  "methodologyComparison": {
+    "studyTypes": [
+      {
+        "type": "RCT",
+        "count": 1,
+        "averageQuality": 0.9
+      },
+      {
+        "type": "Cohort study",
+        "count": 1,
+        "averageQuality": 0.75
+      }
+    ],
+    "riskOfBias": [
+      "Selection bias and residual confounding in real-world observational cohort study",
+      "Unblinded interventions in trial settings"
+    ]
+  },
+  "synthesisConfidence": 0.85,
+  "keyRecommendation": "Utilize e-cigarettes as a short-term structured cessation aid while actively providing behavioral support to prevent persistent dual-use and subsequent relapse.",
+  "uncertaintyFlags": [
+    "Discrepancy between 1-year RCT efficacy and 2-year observational relapse rates",
+    "High rate of persistent dual-use (60%) among real-world e-cigarette users"
+  ]
+}

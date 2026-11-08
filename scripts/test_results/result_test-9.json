@@ -1,0 +1,113 @@
+{
+  "id": "test-9",
+  "topic": "Curcumin Supplementation & Joint Pain",
+  "papers": [
+    {
+      "id": "paper-1",
+      "title": "Curcumin extracts relieve knee osteoarthritis pain equivalent to ibuprofen",
+      "authors": [],
+      "year": null,
+      "studyType": "RCT",
+      "sampleSize": 367,
+      "population": "Knee osteoarthritis patients",
+      "keyFindings": [
+        {
+          "claim": "1,500mg curcumin extract daily for 4 weeks showed similar pain reduction scores and fewer gastrointestinal side effects compared to 1,200mg ibuprofen.",
+          "outcome": "Knee osteoarthritis pain reduction and gastrointestinal side effects",
+          "effectSize": "Equivalent to 1,200mg ibuprofen",
+          "pValue": "Not reported",
+          "confidence": 0.88
+        }
+      ],
+      "methodology": "Randomized controlled trial with 367 knee osteoarthritis patients receiving 1,500mg/day curcumin extract vs. 1,200mg/day ibuprofen for 4 weeks.",
+      "limitations": [
+        "Short study duration (4 weeks)",
+        "Absence of a placebo control arm"
+      ],
+      "fullText": "Abstract: RCT on 367 knee osteoarthritis patients. 1,500mg curcumin extract daily for 4 weeks showed similar pain reduction scores and fewer gastrointestinal side effects than 1,200mg ibuprofen."
+    },
+    {
+      "id": "paper-2",
+      "title": "Low bioavailability of standard curcumin limits clinical pain reduction",
+      "authors": [],
+      "year": null,
+      "studyType": "Clinical trial",
+      "sampleSize": 50,
+      "population": "Adults",
+      "keyFindings": [
+        {
+          "claim": "Standard curcumin extract resulted in negligible plasma levels and failed to achieve statistically significant pain reduction over placebo.",
+          "outcome": "Plasma curcumin levels and pain reduction",
+          "effectSize": "Negligible",
+          "pValue": "p >= 0.05",
+          "confidence": 0.82
+        }
+      ],
+      "methodology": "Clinical trial on 50 adults assessing standard curcumin extract against placebo, measuring plasma concentration and pain reduction.",
+      "limitations": [
+        "Small sample size (n=50)",
+        "Use of standard curcumin extract with low bioavailability",
+        "Heterogeneous/unspecified adult population without targeted OA diagnosis"
+      ],
+      "fullText": "Abstract: Clinical trial on 50 adults. Standard curcumin extract showed negligible plasma levels and failed to show statistically significant pain reduction compared to placebo."
+    }
+  ],
+  "contradictions": [
+    {
+      "id": "c1",
+      "outcome": "Analgesic efficacy of curcumin extract",
+      "paperA": {
+        "id": "paper-1",
+        "claim": "Curcumin extract significantly relieves joint pain, performing equivalently to ibuprofen.",
+        "evidence": "1,500mg curcumin extract daily for 4 weeks showed similar pain reduction scores... than 1,200mg ibuprofen."
+      },
+      "paperB": {
+        "id": "paper-2",
+        "claim": "Standard curcumin extract fails to significantly reduce pain compared to placebo.",
+        "evidence": "Standard curcumin extract showed negligible plasma levels and failed to show statistically significant pain reduction compared to placebo."
+      },
+      "rootCause": "Study Design & Population Mismatch",
+      "resolution": "The discrepancy likely stems from differences in extract formulation/bioavailability, dosage (1,500mg therapeutic extract vs standard unformulated extract), sample size (367 vs 50), and target patient population (diagnosed knee osteoarthritis vs general adults).",
+      "confidenceInResolution": 0.85
+    }
+  ],
+  "agreedFindings": [
+    {
+      "claim": "Curcumin supplementation safety profile is generally favorable with minimal severe adverse events reported.",
+      "supportingPapers": [
+        "paper-1",
+        "paper-2"
+      ],
+      "confidence": 0.8
+    }
+  ],
+  "evidenceGaps": [
+    "Lack of long-term trial data evaluating safety and efficacy beyond 4 weeks.",
+    "Direct head-to-head comparisons between standard and bio-enhanced curcumin formulations within the same clinical population.",
+    "Optimal therapeutic dosage and formulation standardization for maximum bioavailability."
+  ],
+  "methodologyComparison": {
+    "studyTypes": [
+      {
+        "type": "RCT",
+        "count": 1,
+        "averageQuality": 0.85
+      },
+      {
+        "type": "Clinical trial",
+        "count": 1,
+        "averageQuality": 0.7
+      }
+    ],
+    "riskOfBias": [
+      "Paper 1 lacks a placebo arm, using only an active comparator (ibuprofen).",
+      "Paper 2 suffers from high risk of underpowering due to a small sample size (n=50)."
+    ]
+  },
+  "synthesisConfidence": 0.8,
+  "keyRecommendation": "High-dose or bio-enhanced curcumin extracts may offer short-term joint pain relief comparable to non-steroidal anti-inflammatory drugs like ibuprofen in osteoarthritis patients, but standard unenhanced curcumin formulations should not be relied upon due to poor systemic bioavailability.",
+  "uncertaintyFlags": [
+    "Unclear formulation details regarding whether Paper 1 used a bio-enhanced extract.",
+    "Variability in patient populations (knee osteoarthritis vs general adult population)."
+  ]
+}

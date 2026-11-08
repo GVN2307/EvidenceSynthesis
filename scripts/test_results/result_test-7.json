@@ -1,0 +1,98 @@
+{
+  "id": "test-7",
+  "topic": "Microplastics in Human Lung Tissue",
+  "papers": [
+    {
+      "id": "paper-1",
+      "title": "Detection of diverse microplastics in human lung biopsies",
+      "authors": [
+        "Not specified"
+      ],
+      "year": 2024,
+      "studyType": "Observational Study",
+      "sampleSize": 13,
+      "population": "Patients undergoing lung surgeries",
+      "keyFindings": [
+        {
+          "claim": "Microplastics (polypropylene and PET) were detected in human lung tissue biopsies",
+          "outcome": "Microplastic detection rate",
+          "effectSize": "84.6% (11 out of 13 samples)",
+          "pValue": "Not reported",
+          "confidence": 0.85
+        }
+      ],
+      "methodology": "Observational tissue analysis of human lung biopsy samples obtained during surgery.",
+      "limitations": [
+        "Small sample size (n=13)",
+        "Limited to surgical patient population",
+        "Observational design without health outcome correlation"
+      ],
+      "fullText": "Abstract: Observational tissue analysis. Microplastics (polypropylene and PET) were detected in 11 out of 13 lung tissue samples from patients undergoing lung surgeries."
+    },
+    {
+      "id": "paper-2",
+      "title": "Microplastics induce inflammatory cytokines in human alveolar cells",
+      "authors": [
+        "Not specified"
+      ],
+      "year": 2024,
+      "studyType": "In Vitro Study",
+      "sampleSize": 0,
+      "population": "Human alveolar cells",
+      "keyFindings": [
+        {
+          "claim": "Exposure to polystyrene microparticles significantly increased IL-6 and TNF-alpha secretion in human alveolar cells",
+          "outcome": "IL-6 and TNF-alpha cytokine secretion",
+          "effectSize": "Statistically significant increase at 10 ug/mL",
+          "pValue": "p<0.05",
+          "confidence": 0.9
+        }
+      ],
+      "methodology": "In-vitro cell assay exposing human alveolar cell cultures to 10 ug/mL polystyrene microparticles for 48 hours.",
+      "limitations": [
+        "In vitro model does not fully replicate complex in vivo pulmonary architecture",
+        "Evaluated only a single plastic polymer (polystyrene)"
+      ],
+      "fullText": "Abstract: In-vitro cell study. Exposure to polystyrene microparticles (10 ug/mL) for 48 hours significantly increased IL-6 and TNF-alpha secretion in alveolar cells."
+    }
+  ],
+  "contradictions": [],
+  "agreedFindings": [
+    {
+      "claim": "Microplastics interact directly with human pulmonary components, being detected in tissue biopsies and eliciting cellular responses in alveolar models.",
+      "supportingPapers": [
+        "paper-1",
+        "paper-2"
+      ],
+      "confidence": 0.88
+    }
+  ],
+  "evidenceGaps": [
+    "Mismatch between microplastic types detected in vivo (polypropylene, PET) and those tested for cytotoxicity in vitro (polystyrene).",
+    "Lack of epidemiological studies connecting in vivo microplastic burden with specific clinical pulmonary pathologies or inflammatory biomarkers."
+  ],
+  "methodologyComparison": {
+    "studyTypes": [
+      {
+        "type": "Observational Study",
+        "count": 1,
+        "averageQuality": 0.8
+      },
+      {
+        "type": "In Vitro Study",
+        "count": 1,
+        "averageQuality": 0.85
+      }
+    ],
+    "riskOfBias": [
+      "Small sample size bias in clinical tissue study (n=13)",
+      "High dose and acute timing bias inherent to in vitro toxicological evaluations"
+    ]
+  },
+  "synthesisConfidence": 0.82,
+  "keyRecommendation": "Future translational research should evaluate the inflammatory and toxicological effects of polypropylene and PET microplastics—the specific polymers found in human biopsies—at physiologically relevant concentrations in primary human lung models.",
+  "uncertaintyFlags": [
+    "Extrapolation from in vitro single-cell responses to in vivo tissue pathophysiology",
+    "Small sample size of human tissue biopsies (n=13)"
+  ]
+}

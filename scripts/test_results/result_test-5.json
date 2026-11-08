@@ -1,0 +1,112 @@
+{
+  "id": "test-5",
+  "topic": "Creatine Monohydrate & Executive Function",
+  "papers": [
+    {
+      "id": "paper-1",
+      "title": "Creatine supplementation improves cognitive performance during sleep deprivation",
+      "authors": [
+        "Unknown Author"
+      ],
+      "year": 2024,
+      "studyType": "RCT",
+      "sampleSize": 20,
+      "population": "Sleep-deprived adult subjects (24h of wakefulness)",
+      "keyFindings": [
+        {
+          "claim": "Creatine monohydrate (20g daily for 7 days) mitigated executive function decline after 24h of wakefulness",
+          "outcome": "Executive function under sleep deprivation",
+          "effectSize": "medium",
+          "pValue": "p<0.05",
+          "confidence": 0.88
+        }
+      ],
+      "methodology": "Double-blind RCT testing 20g/day creatine monohydrate for 7 days prior to 24-hour sleep deprivation protocol",
+      "limitations": [
+        "Small sample size (n=20)",
+        "Short duration acute stress model",
+        "High dose regimen may not reflect standard daily supplementation"
+      ],
+      "fullText": "Abstract: Double-blind RCT on 20 sleep-deprived subjects. Creatine monohydrate (20g daily for 7 days) mitigated executive function decline after 24h of wakefulness."
+    },
+    {
+      "id": "paper-2",
+      "title": "Creatine has no effect on executive function in healthy, well-rested adults",
+      "authors": [
+        "Unknown Author"
+      ],
+      "year": 2024,
+      "studyType": "RCT",
+      "sampleSize": 50,
+      "population": "Healthy, well-rested young adults",
+      "keyFindings": [
+        {
+          "claim": "5g daily creatine for 6 weeks did not show any significant change in memory or attention compared to placebo",
+          "outcome": "Memory and attention in well-rested adults",
+          "effectSize": "none",
+          "pValue": "p>0.05",
+          "confidence": 0.9
+        }
+      ],
+      "methodology": "Placebo-controlled trial testing 5g/day creatine for 6 weeks in healthy young adults",
+      "limitations": [
+        "Tested only well-rested subjects without acute metabolic or sleep stress",
+        "Lower maintenance dosage (5g/day) compared to loading protocols"
+      ],
+      "fullText": "Abstract: Placebo-controlled trial on 50 young adults. 5g daily creatine for 6 weeks did not show any significant change in memory or attention compared to placebo."
+    }
+  ],
+  "contradictions": [
+    {
+      "id": "c1",
+      "outcome": "Executive function and cognitive performance improvement with creatine supplementation",
+      "paperA": {
+        "id": "paper-1",
+        "claim": "Creatine supplementation mitigates executive function decline",
+        "evidence": "Creatine monohydrate (20g daily for 7 days) mitigated executive function decline after 24h of wakefulness."
+      },
+      "paperB": {
+        "id": "paper-2",
+        "claim": "Creatine supplementation has no significant effect on executive cognitive tasks",
+        "evidence": "5g daily creatine for 6 weeks did not show any significant change in memory or attention compared to placebo."
+      },
+      "rootCause": "Study Design & Population Mismatch",
+      "resolution": "Creatine supplementation appears to enhance cognitive performance specifically under conditions of acute brain energy depletion or metabolic stress (e.g., 24h sleep deprivation with a high-dose 20g loading protocol), whereas baseline cognitive performance in healthy, well-rested individuals does not benefit significantly from maintenance dosages (5g/day).",
+      "confidenceInResolution": 0.88
+    }
+  ],
+  "agreedFindings": [
+    {
+      "claim": "Creatine monohydrate supplementation can be safely administered in structured oral dosing protocols to assess cognitive outcomes.",
+      "supportingPapers": [
+        "paper-1",
+        "paper-2"
+      ],
+      "confidence": 0.95
+    }
+  ],
+  "evidenceGaps": [
+    "Lack of studies evaluating direct dose-response relationships (e.g., 5g vs. 20g) under identical sleep-rest conditions.",
+    "Lack of long-term cognitive evaluation in populations experiencing chronic or intermittent sleep disruption."
+  ],
+  "methodologyComparison": {
+    "studyTypes": [
+      {
+        "type": "RCT",
+        "count": 2,
+        "averageQuality": 0.89
+      }
+    ],
+    "riskOfBias": [
+      "Small sample size in sleep-deprivation study (n=20)",
+      "Unclear control for baseline dietary creatine intake across subjects"
+    ]
+  },
+  "synthesisConfidence": 0.87,
+  "keyRecommendation": "Consider short-term high-dose creatine monohydrate supplementation (e.g., 20g/day) to mitigate executive function impairment during acute sleep loss; routine supplementation at standard maintenance doses (5g/day) is not indicated for cognitive enhancement in healthy, well-rested individuals.",
+  "uncertaintyFlags": [
+    "Heterogeneity in dosing regimens (20g/day for 7 days vs 5g/day for 6 weeks)",
+    "Small sample size in the acute sleep deprivation cohort (n=20)",
+    "Differences in specific outcome measures tested (executive function vs. memory/attention)"
+  ]
+}

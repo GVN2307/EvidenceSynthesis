@@ -1,25 +1,58 @@
-node_modules
-.next
-dist
-.env.local
-.env.*.local
-typescript_errors.txt
-ts_errors.txt
-lint_output.txt
-.firebase
-.firebaserc
-firebase-debug.log
-firestore-debug.log
-ui-debug.log
-.env
-tsconfig.tsbuildinfo
-.gemini
-scripts/test_results/
+# Dependencies & Package Managers
 node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Build & Bundler outputs
 dist/
 build/
+out/
+.next/
+.nuxt/
+.output/
+app/build/
+*.apk
+*.aab
+
+# Archives & Large binaries (>50MB safe)
+*.zip
+*.tar
+*.tar.gz
+*.gz
+*.iso
+*.bin
+*.onnx
+*.pt
+*.safetensors
+Mobile app.zip
+candidates.jsonl.gz
+
+# Environment & Credentials
+.env
+.env.*
+!.env.example
+!.env.sample
+secrets.json
+credentials.json
+serviceAccountKey.json
+auth.json
+token.json
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Python
 venv/
 .venv/
+env/
 __pycache__/
+*.pyc
+
+# Rust / Dart / Java / IDE
 target/
 .dart_tool/
+.idea/
+.vscode/
+*.log

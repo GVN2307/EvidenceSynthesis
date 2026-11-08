@@ -1,0 +1,111 @@
+{
+  "id": "test-10",
+  "topic": "Vitamin D Supplementation & Bone Density",
+  "papers": [
+    {
+      "id": "paper-1",
+      "title": "High-dose Vitamin D does not improve bone mineral density in healthy adults",
+      "authors": [],
+      "year": 2019,
+      "studyType": "Double-blind RCT",
+      "sampleSize": 311,
+      "population": "Healthy adults",
+      "keyFindings": [
+        {
+          "claim": "Supplementation with 4,000 IU or 10,000 IU daily of Vitamin D3 for 3 years did not result in a significant increase in radial bone density compared to 400 IU",
+          "outcome": "Radial bone density",
+          "effectSize": "Not statistically significant",
+          "pValue": "p > 0.05",
+          "confidence": 0.9
+        }
+      ],
+      "methodology": "3-year double-blind randomized controlled trial comparing 4,000 IU and 10,000 IU daily Vitamin D3 to 400 IU daily control",
+      "limitations": [
+        "Outcome limited primarily to radial bone density",
+        "Targeted healthy adult population rather than deficient individuals"
+      ],
+      "fullText": "Abstract: Double-blind RCT on 311 healthy adults. Supplementation with 4,000 IU or 10,000 IU daily of Vitamin D3 for 3 years did not result in a significant increase in radial bone density compared to 400 IU."
+    },
+    {
+      "id": "paper-2",
+      "title": "Vitamin D reduces fracture risk in older adults with baseline deficiency",
+      "authors": [],
+      "year": 2019,
+      "studyType": "Meta-analysis",
+      "sampleSize": 12,
+      "population": "Older adults with baseline 25(OH)D < 30 nmol/L",
+      "keyFindings": [
+        {
+          "claim": "Vitamin D supplementation (800 IU daily) combined with calcium significantly reduced non-vertebral fracture risk only in adults with baseline 25(OH)D < 30 nmol/L",
+          "outcome": "Non-vertebral fracture risk",
+          "effectSize": "Statistically significant reduction",
+          "pValue": "p < 0.05",
+          "confidence": 0.88
+        }
+      ],
+      "methodology": "Meta-analysis of 12 randomized controlled trials examining Vitamin D (800 IU daily) plus calcium",
+      "limitations": [
+        "Confounded by calcium co-administration",
+        "Effect limited strictly to individuals with severe baseline deficiency"
+      ],
+      "fullText": "Abstract: Meta-analysis of 12 trials. Vitamin D supplementation (800 IU daily) combined with calcium significantly reduced non-vertebral fracture risk only in adults with baseline 25(OH)D < 30 nmol/L."
+    }
+  ],
+  "contradictions": [
+    {
+      "id": "c1",
+      "outcome": "Efficacy of Vitamin D on Bone Health",
+      "paperA": {
+        "id": "paper-1",
+        "claim": "High-dose Vitamin D supplementation yields no benefit for radial bone density in healthy adults.",
+        "evidence": "4,000 IU or 10,000 IU daily of Vitamin D3 for 3 years did not result in a significant increase in radial bone density compared to 400 IU."
+      },
+      "paperB": {
+        "id": "paper-2",
+        "claim": "Vitamin D supplementation significantly reduces non-vertebral fracture risk.",
+        "evidence": "Vitamin D supplementation (800 IU daily) combined with calcium significantly reduced non-vertebral fracture risk only in adults with baseline 25(OH)D < 30 nmol/L."
+      },
+      "rootCause": "Study Design & Population Mismatch",
+      "resolution": "The disagreement stems from differing target populations (healthy adults vs. deficient older adults), outcomes (bone density vs. fracture risk), and baseline Vitamin D status (<30 nmol/L vs. unselected/healthy).",
+      "confidenceInResolution": 0.92
+    }
+  ],
+  "agreedFindings": [
+    {
+      "claim": "Vitamin D supplementation does not offer significant clinical benefits for bone outcomes in adults without baseline deficiency.",
+      "supportingPapers": [
+        "paper-1",
+        "paper-2"
+      ],
+      "confidence": 0.89
+    }
+  ],
+  "evidenceGaps": [
+    "Lack of direct evaluation comparing bone mineral density vs. fracture risk within the same cohort.",
+    "Uncertainty regarding the independent effect of Vitamin D without co-administered calcium on fracture risk."
+  ],
+  "methodologyComparison": {
+    "studyTypes": [
+      {
+        "type": "Double-blind RCT",
+        "count": 1,
+        "averageQuality": 0.9
+      },
+      {
+        "type": "Meta-analysis",
+        "count": 1,
+        "averageQuality": 0.88
+      }
+    ],
+    "riskOfBias": [
+      "Potential confounding from calcium co-administration in meta-analyzed trials.",
+      "Surrogate endpoint limitation (radial BMD vs. actual clinical fractures)."
+    ]
+  },
+  "synthesisConfidence": 0.88,
+  "keyRecommendation": "Target Vitamin D supplementation (800 IU daily, co-administered with calcium) specifically to older adults with documented baseline deficiency (25(OH)D < 30 nmol/L) rather than prescribing high-dose supplementation broadly to healthy adults.",
+  "uncertaintyFlags": [
+    "Baseline Vitamin D levels were not stated for the healthy population in Paper 1.",
+    "Role of calcium co-administration in overall clinical efficacy remains unisolated."
+  ]
+}

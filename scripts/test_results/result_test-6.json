@@ -1,0 +1,115 @@
+{
+  "id": "test-6",
+  "topic": "Blue Light Exposure & Sleep Quality",
+  "papers": [
+    {
+      "id": "paper-1",
+      "title": "Evening blue light exposure suppresses melatonin and delays circadian phase",
+      "authors": [
+        "Not specified"
+      ],
+      "year": 2024,
+      "studyType": "Controlled Laboratory Study",
+      "sampleSize": 12,
+      "population": "Healthy subjects",
+      "keyFindings": [
+        {
+          "claim": "2 hours of tablet blue light exposure prior to sleep suppressed melatonin levels by 50% and delayed sleep onset.",
+          "outcome": "Melatonin suppression and circadian phase delay",
+          "effectSize": "large",
+          "pValue": "Not specified",
+          "confidence": 0.9
+        }
+      ],
+      "methodology": "Controlled lab study evaluating melatonin response and sleep onset following 2 hours of pre-sleep tablet blue light exposure in 12 healthy subjects.",
+      "limitations": [
+        "Small sample size (n=12)",
+        "Short duration of study"
+      ],
+      "fullText": ""
+    },
+    {
+      "id": "paper-2",
+      "title": "Circadian response to evening blue light is attenuated in older adults",
+      "authors": [
+        "Not specified"
+      ],
+      "year": 2024,
+      "studyType": "Comparative Study",
+      "sampleSize": 30,
+      "population": "Young adults (n=15) and older adults (n=15)",
+      "keyFindings": [
+        {
+          "claim": "Melatonin suppression from 2 hours of evening blue light was significantly lower in older adults due to age-related lens yellowing.",
+          "outcome": "Age-dependent melatonin suppression response",
+          "effectSize": "medium",
+          "pValue": "p<0.05",
+          "confidence": 0.85
+        }
+      ],
+      "methodology": "Comparative controlled study comparing melatonin suppression after 2 hours of evening blue light exposure between young and older adult cohorts.",
+      "limitations": [
+        "Small cohort sizes (n=15 per group)",
+        "Did not measure direct spectral transmittance of individual lenses"
+      ],
+      "fullText": ""
+    }
+  ],
+  "contradictions": [
+    {
+      "id": "c1",
+      "outcome": "Magnitude of evening blue light-induced melatonin suppression",
+      "paperA": {
+        "id": "paper-1",
+        "claim": "2 hours of evening blue light causes substantial (50%) melatonin suppression.",
+        "evidence": "2 hours of tablet blue light exposure prior to sleep suppressed melatonin levels by 50%"
+      },
+      "paperB": {
+        "id": "paper-2",
+        "claim": "Melatonin suppression response is significantly attenuated in older individuals.",
+        "evidence": "Melatonin suppression from 2h evening blue light was significantly lower in older adults due to age-related lens yellowing."
+      },
+      "rootCause": "Study Design & Population Mismatch",
+      "resolution": "Age-related physiological differences, specifically lens yellowing, attenuate blue light transmission to the retina, leading to weaker circadian suppression in older populations relative to younger, healthy subjects.",
+      "confidenceInResolution": 0.9
+    }
+  ],
+  "agreedFindings": [
+    {
+      "claim": "Evening exposure to 2 hours of blue light causes melatonin suppression.",
+      "supportingPapers": [
+        "paper-1",
+        "paper-2"
+      ],
+      "confidence": 0.95
+    }
+  ],
+  "evidenceGaps": [
+    "Lack of long-term longitudinal data on chronic evening blue light exposure and clinical sleep disorders.",
+    "Unclear dose-response threshold for specific blue light wavelengths and intensities across varied age demographics."
+  ],
+  "methodologyComparison": {
+    "studyTypes": [
+      {
+        "type": "Controlled Laboratory Study",
+        "count": 1,
+        "averageQuality": 0.85
+      },
+      {
+        "type": "Comparative Study",
+        "count": 1,
+        "averageQuality": 0.85
+      }
+    ],
+    "riskOfBias": [
+      "Small sample sizes across both studies increase susceptibility to random variance.",
+      "Potential unmeasured confounders regarding baseline light exposure history prior to lab sessions."
+    ]
+  },
+  "synthesisConfidence": 0.88,
+  "keyRecommendation": "Limit pre-sleep blue light exposure from electronic devices, especially in younger populations who experience significantly higher circadian disruption due to greater ocular light transmission.",
+  "uncertaintyFlags": [
+    "Varying individual degree of age-related lens yellowing.",
+    "Unspecified light intensity and exact wavelength spectral distributions."
+  ]
+}

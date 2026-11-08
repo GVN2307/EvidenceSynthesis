@@ -1,0 +1,111 @@
+{
+  "id": "test-2",
+  "topic": "Caffeine & Memory Recall under Stress",
+  "papers": [
+    {
+      "id": "paper-1",
+      "title": "Caffeine enhances memory recall in high-stress tasks",
+      "authors": [
+        "Unspecified"
+      ],
+      "year": 2024,
+      "studyType": "RCT",
+      "sampleSize": 40,
+      "population": "Human subjects undergoing acute social stress",
+      "keyFindings": [
+        {
+          "claim": "200mg caffeine significantly improved word-association recall scores during acute social stress compared to placebo",
+          "outcome": "word-association recall scores",
+          "effectSize": "Not reported",
+          "pValue": "p<0.05",
+          "confidence": 0.88
+        }
+      ],
+      "methodology": "Double-blind randomized controlled trial with 40 subjects evaluating word-association recall under acute social stress following 200mg caffeine vs placebo administration.",
+      "limitations": [
+        "Small sample size (n=40)",
+        "Tested only a single moderate dose (200mg)"
+      ],
+      "fullText": "Abstract: Double-blind RCT with 40 subjects. 200mg caffeine significantly improved word-association recall scores during acute social stress compared to placebo."
+    },
+    {
+      "id": "paper-2",
+      "title": "High dose caffeine impairs recall accuracy during stress-induced anxiety",
+      "authors": [
+        "Unspecified"
+      ],
+      "year": 2024,
+      "studyType": "RCT",
+      "sampleSize": 35,
+      "population": "Human subjects under stress-induced anxiety",
+      "keyFindings": [
+        {
+          "claim": "400mg caffeine increased physiological anxiety and resulted in lower memory recall accuracy under stress compared to placebo",
+          "outcome": "memory recall accuracy",
+          "effectSize": "Not reported",
+          "pValue": "p<0.05",
+          "confidence": 0.85
+        }
+      ],
+      "methodology": "Randomized controlled trial with 35 subjects assessing memory recall accuracy and physiological anxiety under stress following 400mg caffeine vs placebo administration.",
+      "limitations": [
+        "Small sample size (n=35)",
+        "Tested only a high dose (400mg)"
+      ],
+      "fullText": "Abstract: RCT with 35 subjects. 400mg caffeine increased physiological anxiety and resulted in lower memory recall accuracy under stress compared to placebo."
+    }
+  ],
+  "contradictions": [
+    {
+      "id": "c1",
+      "outcome": "Memory recall performance under stress",
+      "paperA": {
+        "id": "paper-1",
+        "claim": "Caffeine improves memory recall scores under stress",
+        "evidence": "200mg caffeine significantly improved word-association recall scores during acute social stress compared to placebo."
+      },
+      "paperB": {
+        "id": "paper-2",
+        "claim": "Caffeine impairs memory recall accuracy under stress",
+        "evidence": "400mg caffeine increased physiological anxiety and resulted in lower memory recall accuracy under stress compared to placebo."
+      },
+      "rootCause": "Dose-Dependent Biphasic Response",
+      "resolution": "The effect of caffeine on memory recall under stress is dose-dependent: a moderate dose (200mg) enhances recall performance, whereas a high dose (400mg) increases physiological anxiety beyond an optimal threshold, impairing recall accuracy.",
+      "confidenceInResolution": 0.9
+    }
+  ],
+  "agreedFindings": [
+    {
+      "claim": "Caffeine administration significantly modifies memory recall performance under stress conditions compared to placebo.",
+      "supportingPapers": [
+        "paper-1",
+        "paper-2"
+      ],
+      "confidence": 0.92
+    }
+  ],
+  "evidenceGaps": [
+    "Lack of intermediate dosage testing (e.g., 100mg, 300mg) to precisely define the threshold where caffeine transitions from beneficial to detrimental.",
+    "Individual baseline caffeine tolerance and baseline anxiety levels were not controlled or reported across studies.",
+    "Small sample sizes in both trials limit generalizability."
+  ],
+  "methodologyComparison": {
+    "studyTypes": [
+      {
+        "type": "RCT",
+        "count": 2,
+        "averageQuality": 0.85
+      }
+    ],
+    "riskOfBias": [
+      "Small sample sizes in both studies (n=40 and n=35)",
+      "Unclear blinding procedures in paper-2"
+    ]
+  },
+  "synthesisConfidence": 0.88,
+  "keyRecommendation": "Moderate caffeine doses (~200mg) may be beneficial for memory recall during acute stress, but high doses (~400mg) should be avoided as they exacerbate physiological anxiety and impair recall performance.",
+  "uncertaintyFlags": [
+    "Dose variance between studies (200mg vs 400mg)",
+    "Small aggregate sample size across available literature (N=75)"
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "id": "test-1",
+  "topic": "Donepezil & Sleep Deprivation Memory Effects",
+  "papers": [
+    {
+      "id": "paper-1",
+      "title": "Donepezil mitigates episodic memory deficits following 24 hours of sleep deprivation",
+      "authors": [
+        "Unspecified"
+      ],
+      "year": 2024,
+      "studyType": "Randomized, double-blind, placebo-controlled crossover study",
+      "sampleSize": 26,
+      "population": "26 healthy young volunteers",
+      "keyFindings": [
+        {
+          "claim": "5mg donepezil daily for 17 days improves delayed recognition in sleep-deprived participants who were vulnerable.",
+          "outcome": "Delayed recognition memory",
+          "effectSize": "Not reported",
+          "pValue": "Not reported",
+          "confidence": 0.85
+        }
+      ],
+      "methodology": "Randomized, double-blind, placebo-controlled crossover study evaluating 5mg daily donepezil over 17 days following 24 hours of sleep deprivation.",
+      "limitations": [
+        "Small sample size (n=26)",
+        "Effect limited to baseline-vulnerable subgroup"
+      ],
+      "fullText": ""
+    },
+    {
+      "id": "paper-2",
+      "title": "Donepezil fails to reverse cognitive decline following sleep deprivation",
+      "authors": [
+        "Unspecified"
+      ],
+      "year": 2024,
+      "studyType": "Double-blind, placebo-controlled study",
+      "sampleSize": 30,
+      "population": "30 healthy volunteers",
+      "keyFindings": [
+        {
+          "claim": "5mg donepezil daily for 14-17 days partially reversed subjective alertness decline but failed to significantly reverse cognitive/memory decline.",
+          "outcome": "Cognitive/memory performance and subjective alertness",
+          "effectSize": "Not reported",
+          "pValue": "Not reported",
+          "confidence": 0.85
+        }
+      ],
+      "methodology": "Double-blind, placebo-controlled study assessing 5mg donepezil daily for 14-17 days after sleep deprivation.",
+      "limitations": [
+        "Small sample size (n=30)",
+        "No baseline vulnerability subgroup analysis reported"
+      ],
+      "fullText": ""
+    }
+  ],
+  "contradictions": [
+    {
+      "id": "c1",
+      "outcome": "Cognitive and memory performance recovery following sleep deprivation",
+      "paperA": {
+        "id": "paper-1",
+        "claim": "Donepezil improves delayed recognition in vulnerable sleep-deprived participants.",
+        "evidence": "Found that Donepezil improves delayed recognition in sleep-deprived participants who were vulnerable (showed greatest baseline decline) after 5mg donepezil daily for 17 days."
+      },
+      "paperB": {
+        "id": "paper-2",
+        "claim": "Donepezil fails to significantly reverse cognitive and memory performance decline.",
+        "evidence": "failed to significantly reverse the decline in cognitive/memory performance caused by sleep deprivation."
+      },
+      "rootCause": "Differences in outcome metrics (specific delayed recognition vs. broad cognitive/memory performance) and subgroup stratification (analysis of baseline vulnerability vs. unstratified sample).",
+      "resolution": "Donepezil may selectively benefit specific memory subdomains (delayed recognition) in individuals specifically vulnerable to sleep loss, rather than acting as a universal broad-spectrum cognitive rescue agent.",
+      "confidenceInResolution": 0.8
+    }
+  ],
+  "agreedFindings": [
+    {
+      "claim": "Daily administration of 5mg donepezil for 14-17 days produces non-zero physiological/psychological effects (either improving subjective alertness or selective memory recovery) in sleep-deprived healthy subjects.",
+      "supportingPapers": [
+        "paper-1",
+        "paper-2"
+      ],
+      "confidence": 0.9
+    }
+  ],
+  "evidenceGaps": [
+    "Lack of adequate sample sizes to confirm subgroup vulnerability effects.",
+    "Unclear efficacy across different specific cognitive domains versus general alertness.",
+    "Optimal dosing and treatment duration for acute vs. chronic sleep deprivation remain unknown."
+  ],
+  "methodologyComparison": {
+    "studyTypes": [
+      {
+        "type": "Double-blind, placebo-controlled study",
+        "count": 2,
+        "averageQuality": 0.85
+      }
+    ],
+    "riskOfBias": [
+      "Small sample sizes (n=26 and n=30) increasing risk of random variation.",
+      "Potential post-hoc subgroup selection bias when defining 'vulnerable' populations."
+    ]
+  },
+  "synthesisConfidence": 0.78,
+  "keyRecommendation": "Donepezil should not be broadly prescribed for general cognitive impairment due to sleep deprivation, but future research should investigate its targeted use for episodic memory deficits in baseline-vulnerable individuals.",
+  "uncertaintyFlags": [
+    "Conflicting findings on overall cognitive/memory performance reversal.",
+    "Small cohort sizes across both studies."
+  ]
+}

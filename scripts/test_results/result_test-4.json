@@ -1,0 +1,112 @@
+{
+  "id": "test-4",
+  "topic": "Intermittent Fasting & Insulin Sensitivity",
+  "papers": [
+    {
+      "id": "paper-1",
+      "title": "Early time-restricted feeding improves insulin sensitivity independently of weight loss",
+      "authors": [
+        "Not specified"
+      ],
+      "year": 2024,
+      "studyType": "RCT",
+      "sampleSize": 25,
+      "population": "25 prediabetic men",
+      "keyFindings": [
+        {
+          "claim": "6-hour early time-restricted feeding window significantly reduced insulin levels and improved beta-cell responsiveness independently of weight loss",
+          "outcome": "Insulin levels and beta-cell responsiveness",
+          "effectSize": "medium",
+          "pValue": "p<0.05",
+          "confidence": 0.88
+        }
+      ],
+      "methodology": "5-week RCT comparing a 6-hour feeding window ending by 3 PM against standard feeding schedule",
+      "limitations": [
+        "Small sample size (n=25)",
+        "Exclusive to prediabetic male population",
+        "Short duration of intervention (5 weeks)"
+      ],
+      "fullText": ""
+    },
+    {
+      "id": "paper-2",
+      "title": "Alternate-day fasting shows similar insulin benefits to caloric restriction",
+      "authors": [
+        "Not specified"
+      ],
+      "year": 2024,
+      "studyType": "RCT",
+      "sampleSize": 60,
+      "population": "60 obese adults",
+      "keyFindings": [
+        {
+          "claim": "Alternate-day fasting led to significant weight loss and insulin improvements, but was not superior to daily caloric restriction",
+          "outcome": "Weight loss and insulin sensitivity",
+          "effectSize": "medium",
+          "pValue": "p<0.05",
+          "confidence": 0.85
+        }
+      ],
+      "methodology": "RCT evaluating alternate-day fasting versus daily caloric restriction in obese adults",
+      "limitations": [
+        "Not superior to standard caloric restriction",
+        "Potential adherence challenges with alternate-day fasting"
+      ],
+      "fullText": ""
+    }
+  ],
+  "contradictions": [
+    {
+      "id": "c1",
+      "outcome": "Weight loss dependency for insulin sensitivity improvements",
+      "paperA": {
+        "id": "paper-1",
+        "claim": "Insulin sensitivity improves independently of weight loss via early time-restricted feeding.",
+        "evidence": "6-hour feeding window (ending by 3 PM) for 5 weeks significantly reduced insulin levels and improved beta-cell responsiveness."
+      },
+      "paperB": {
+        "id": "paper-2",
+        "claim": "Insulin improvements are tied to weight loss and equivalent to continuous caloric restriction.",
+        "evidence": "Alternate-day fasting led to significant weight loss and insulin improvements, but was not superior to daily caloric restriction."
+      },
+      "rootCause": "Study Design & Population Mismatch",
+      "resolution": "Different fasting regimens (circadian-aligned eTRF vs alternate-day fasting) operate through distinct physiological mechanisms; eTRF enhances metabolic efficiency independently of weight loss via circadian alignment, whereas ADF benefits primary track with overall caloric deficit and weight reduction.",
+      "confidenceInResolution": 0.82
+    }
+  ],
+  "agreedFindings": [
+    {
+      "claim": "Intermittent fasting regimens lead to statistically significant improvements in insulin-related metabolic outcomes in metabolically impaired populations.",
+      "supportingPapers": [
+        "paper-1",
+        "paper-2"
+      ],
+      "confidence": 0.92
+    }
+  ],
+  "evidenceGaps": [
+    "Lack of direct head-to-head RCTs comparing early time-restricted feeding (eTRF) against alternate-day fasting (ADF).",
+    "Underrepresentation of female cohorts in eTRF trial data.",
+    "Limited long-term (>6 months) evidence regarding sustained insulin sensitivity gains and protocol adherence."
+  ],
+  "methodologyComparison": {
+    "studyTypes": [
+      {
+        "type": "RCT",
+        "count": 2,
+        "averageQuality": 0.86
+      }
+    ],
+    "riskOfBias": [
+      "Small sample size in paper-1 (n=25)",
+      "Lack of dietary double-blinding inherent to nutritional lifestyle trials"
+    ]
+  },
+  "synthesisConfidence": 0.85,
+  "keyRecommendation": "Consider early time-restricted feeding as an effective non-pharmacological strategy for improving insulin sensitivity and beta-cell function in prediabetic individuals, even when weight loss is not achieved.",
+  "uncertaintyFlags": [
+    "Small sample size in paper-1 limits broader generalizability",
+    "Variability in fasting protocols (eTRF vs ADF) introduces biological mechanism heterogeneity"
+  ]
+}

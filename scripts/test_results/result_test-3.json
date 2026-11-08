@@ -1,0 +1,117 @@
+{
+  "id": "test-3",
+  "topic": "Ketogenic Diet & Athletic Endurance",
+  "papers": [
+    {
+      "id": "paper-1",
+      "title": "Ketogenic diet preserves glycogen and enhances ultra-endurance performance",
+      "authors": [
+        "Not specified"
+      ],
+      "year": 2024,
+      "studyType": "Cohort study",
+      "sampleSize": 20,
+      "population": "20 elite ultra-runners",
+      "keyFindings": [
+        {
+          "claim": "6 weeks of ketogenic diet led to higher fat oxidation rates, preserved muscle glycogen, and enhanced submaximal endurance capacity.",
+          "outcome": "Submaximal endurance capacity and fat oxidation",
+          "effectSize": "Not specified",
+          "pValue": "Not specified",
+          "confidence": 0.85
+        }
+      ],
+      "methodology": "6-week observational cohort study evaluating fat oxidation rates, glycogen levels, and submaximal performance in elite ultra-runners.",
+      "limitations": [
+        "Small sample size (n=20)",
+        "Lack of a randomized control group"
+      ],
+      "fullText": "Abstract: Cohort study on 20 elite ultra-runners. 6 weeks of keto diet led to higher fat oxidation rates and preserved muscle glycogen, enhancing submaximal endurance capacity."
+    },
+    {
+      "id": "paper-2",
+      "title": "Keto diet impairs anaerobic power output in sprint-endurance athletes",
+      "authors": [
+        "Not specified"
+      ],
+      "year": 2024,
+      "studyType": "Controlled Crossover Trial",
+      "sampleSize": 15,
+      "population": "15 sprint-endurance athletes",
+      "keyFindings": [
+        {
+          "claim": "4 weeks of ketogenic diet significantly decreased peak anaerobic power and sprint velocity compared to a high-carbohydrate diet.",
+          "outcome": "Peak anaerobic power and sprint velocity",
+          "effectSize": "Not specified",
+          "pValue": "p<0.05",
+          "confidence": 0.88
+        }
+      ],
+      "methodology": "4-week controlled crossover trial comparing ketogenic diet against high-carbohydrate diet on peak anaerobic power and sprint velocity.",
+      "limitations": [
+        "Small sample size (n=15)",
+        "Short duration (4 weeks) which may affect keto-adaptation phase"
+      ],
+      "fullText": "Abstract: Controlled crossover trial on 15 athletes. 4 weeks of ketogenic diet significantly decreased peak anaerobic power and sprint velocity compared to a high-carb diet."
+    }
+  ],
+  "contradictions": [
+    {
+      "id": "c1",
+      "outcome": "Athletic Performance & Power Output",
+      "paperA": {
+        "id": "paper-1",
+        "claim": "Ketogenic diet enhances submaximal endurance capacity and preserves muscle glycogen.",
+        "evidence": "6 weeks of keto diet led to higher fat oxidation rates and preserved muscle glycogen, enhancing submaximal endurance capacity."
+      },
+      "paperB": {
+        "id": "paper-2",
+        "claim": "Ketogenic diet impairs peak anaerobic power output and sprint velocity.",
+        "evidence": "4 weeks of ketogenic diet significantly decreased peak anaerobic power and sprint velocity compared to a high-carb diet."
+      },
+      "rootCause": "Differences in exercise intensity domain (submaximal aerobic ultra-endurance vs. high-intensity anaerobic power/sprint) and underlying energy metabolic demands.",
+      "resolution": "Ketogenic diets enhance fat oxidation suitable for low-to-moderate intensity submaximal ultra-endurance events, but restrict glycolytic pathway throughput necessary for high-intensity peak anaerobic power output and sprinting.",
+      "confidenceInResolution": 0.9
+    }
+  ],
+  "agreedFindings": [
+    {
+      "claim": "Adopting a ketogenic diet for 4-6 weeks alters baseline substrate utilization and athletic performance outcomes in trained athletes.",
+      "supportingPapers": [
+        "paper-1",
+        "paper-2"
+      ],
+      "confidence": 0.92
+    }
+  ],
+  "evidenceGaps": [
+    "Lack of direct comparison of both submaximal aerobic and high-intensity anaerobic performance within the same athlete cohort.",
+    "Uncertainty regarding long-term (>6 weeks) metabolic adaptations and athletic performance consequences.",
+    "Absence of quantitative biomarkers for muscle glycogen content and glycolytic enzyme activity across different adaptation durations."
+  ],
+  "methodologyComparison": {
+    "studyTypes": [
+      {
+        "type": "Cohort study",
+        "count": 1,
+        "averageQuality": 0.75
+      },
+      {
+        "type": "Controlled Crossover Trial",
+        "count": 1,
+        "averageQuality": 0.85
+      }
+    ],
+    "riskOfBias": [
+      "Small overall sample sizes (n=15 to n=20)",
+      "Inability to blind participants to dietary interventions",
+      "Potential selection bias in cohort design"
+    ]
+  },
+  "synthesisConfidence": 0.85,
+  "keyRecommendation": "Prescribe ketogenic diets primarily to ultra-endurance athletes requiring sustained submaximal power output, while avoiding strict carbohydrate restriction in sprint and power-endurance athletes dependent on high-intensity anaerobic glycolysis.",
+  "uncertaintyFlags": [
+    "Varying intervention periods (4 weeks vs. 6 weeks) may confound full keto-adaptation state.",
+    "Small combined sample size (N=35 total across both studies)."
+  ]
+}
