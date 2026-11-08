@@ -15,3 +15,11 @@ ui-debug.log
 tsconfig.tsbuildinfo
 .gemini
 scripts/test_results/
+node_modules/
+dist/
+build/
+venv/
+.venv/
+__pycache__/
+target/
+.dart_tool/
