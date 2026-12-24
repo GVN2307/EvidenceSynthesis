@@ -32,8 +32,8 @@ A **100% client-side** literature review and evidence synthesis platform that tu
 ## Key Features
 
 - **Hybrid LLM Engine Selection**:
-  - **Local Browser Engine (WebGPU via `@mlc-ai/web-llm`)**: Runs `Llama-3.2-1B-Instruct-q4f16_1-MLC` directly on your local GPU. Free, unlimited, and private (no data leaves your machine).
-  - **Cloud Engine (Google Gemini API)**: Connects to `gemini-3.5-flash` using your own API key via `NEXT_PUBLIC_GEMINI_API_KEY` or runtime input in the UI.
+  - **Local Browser Engine (WebGPU via `@mlc-ai/web-llm`)**: Runs `Qwen3.5-0.8B-q4f16_1-MLC` (~1.6 GB VRAM) directly on your local GPU. Free, lightweight, and private (no data leaves your machine).
+  - **Cloud Engine (Google Gemini API)**: Connects to `gemini-3.8-flash` using your own API key via `NEXT_PUBLIC_GEMINI_API_KEY` or runtime input in the UI.
 - **Client-Side PDF Extraction & OCR Fallback**: Parses native PDF text via `pdfjs-dist` with a self-hosted worker (`public/pdf.worker.mjs`) and lazily falls back to `tesseract.js` OCR for scanned pages.
 - **Agreement Map**: Interactive React Flow network graph connecting studies by consensus (emerald) and conflict (coral-rose), paired with Key Verdict, Agreed Findings, Evidence Gaps, and Uncertainty Flags.
 - **Contradiction Cards**: Displays disputed outcomes, expandable supporting evidence quotes, root-cause classification, and reconciled interpretations.
@@ -52,8 +52,8 @@ flowchart TD
     User -->|Launch Instant Demo| Demo["Pre-loaded Dataset"]
     Entry -->|pdfjs-dist + tesseract.js| PDF["Client PDF / OCR Pipeline"]
     PDF --> Router{"Hybrid LLM Router\n(lib/gemini-client.ts)"}
-    Router -->|WebGPU| LocalLLM["Llama-3.2-1B-Instruct\n(Browser GPU)"]
-    Router -->|Gemini API| CloudLLM["gemini-3.5-flash\n(Cloud)"]
+    Router -->|WebGPU| LocalLLM["Qwen3.5-0.8B-q4f16_1-MLC\n(Browser GPU)"]
+    Router -->|Gemini API| CloudLLM["gemini-3.8-flash\n(Cloud)"]
     LocalLLM -->|Structured JSON| Store["Zustand + localStorage"]
     CloudLLM -->|Structured JSON| Store
     Demo --> Store
@@ -148,8 +148,8 @@ See [`docs/CICD.md`](docs/CICD.md) for configuration and troubleshooting.
 
 - **Framework**: Next.js 14 (App Router, Static Export)
 - **Language**: TypeScript 5
-- **Local AI**: `@mlc-ai/web-llm` (WebGPU `Llama-3.2-1B-Instruct`)
-- **Cloud AI**: `@google/generative-ai` (`gemini-3.5-flash`)
+- **Local AI**: `@mlc-ai/web-llm` (WebGPU `Qwen3.5-0.8B-q4f16_1-MLC`)
+- **Cloud AI**: `@google/generative-ai` (`gemini-3.8-flash`)
 - **PDF & OCR**: `pdfjs-dist` + `tesseract.js`
 - **State Management**: Zustand (`persist` middleware)
 - **Visualizations**: React Flow (network graph), Recharts (quality & bias charts)

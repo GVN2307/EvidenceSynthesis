@@ -54,7 +54,7 @@ Researchers, clinicians, and students reviewing multiple studies on the same top
 
 ## 6. Roadmap
 - [x] Phase 1: Core client-side synthesis, demo dataset, and dashboard visualizations.
-- [x] Phase 2: Hybrid LLM engine selection (WebGPU Llama 3.2 + Gemini API) and OCR PDF fallback.
+- [x] Phase 2: Hybrid LLM engine selection (WebGPU Qwen 3.5 0.8B + Gemini 3.8 Flash) and OCR PDF fallback.
 - [x] Phase 3: Chronis-inspired dark editorial UI redesign (see [`.planning/PLAN.md`](../.planning/PLAN.md)).
 - [x] Phase 4: CI/CD lockfile fix, PR quality workflow, comprehensive docs, and README screenshots.
 - [ ] Phase 5: Enforce `Zod` runtime validation directly inside `lib/gemini-client.ts` against `SynthesisResultSchema`.

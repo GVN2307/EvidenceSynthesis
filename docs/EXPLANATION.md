@@ -33,7 +33,7 @@ Single studies with small samples or questionable designs can skew a narrative r
 
 ## 4. Hybrid LLM Engine Trade-Offs
 
-| Dimension | WebGPU (`Llama-3.2-1B-Instruct`) | Gemini API (`gemini-3.5-flash`) |
+| Dimension | WebGPU (`Qwen3.5-0.8B-q4f16_1-MLC`) | Gemini API (`gemini-3.8-flash`) |
 |---|---|---|
 | Privacy | 100% local (on-device GPU) | Sent to Google Gemini API |
 | Cost | Free, unlimited | Free-tier / pay-as-you-go via user API key |

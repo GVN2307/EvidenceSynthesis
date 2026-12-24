@@ -1,7 +1,8 @@
 "use client";
 
 import { DemoSynthesis } from "@/types/demo";
-import { Copy, FileDown, Code, CheckCircle2 } from "lucide-react";
+import { buildCsvExport, buildMarkdownReport } from "@/lib/synthesis-utils";
+import { Copy, FileDown, Code, CheckCircle2, Table2 } from "lucide-react";
 import { useState } from "react";
 
 interface RawSynthesisProps {
@@ -18,32 +19,25 @@ export function RawSynthesis({ result }: RawSynthesisProps) {
     };
 
     const handleDownload = () => {
-        const mdContent = [
-            `# Evidence Synthesis Report: ${result.topic}`,
-            "",
-            `## Key Recommendation`,
-            result.keyRecommendation,
-            "",
-            `## Confidence`,
-            `Global Confidence: ${Math.round(result.synthesisConfidence * 100)}%`,
-            "",
-            `## Agreed Findings`,
-            ...result.agreedFindings.map(
-                (f) => `- ${f.claim} (Confidence: ${Math.round(f.confidence * 100)}%)`
-            ),
-            "",
-            `## Contradictions`,
-            ...result.contradictions.map((c) => `- **${c.outcome}**: ${c.resolution}`),
-            ...(result.evidenceGaps?.length
-                ? ["", "## Evidence Gaps", ...result.evidenceGaps.map((g) => `- ${g}`)]
-                : []),
-        ].join("\n");
-
+        const mdContent = buildMarkdownReport(result);
         const blob = new Blob([mdContent], { type: "text/markdown" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
         a.download = `synthesis-${result.id}.md`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    };
+
+    const handleDownloadCsv = () => {
+        const csvContent = buildCsvExport(result);
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `synthesis-${result.id}.csv`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -82,6 +76,13 @@ export function RawSynthesis({ result }: RawSynthesisProps) {
                     >
                         <FileDown className="w-3.5 h-3.5" />
                         <span>Download .md</span>
+                    </button>
+                    <button
+                        onClick={handleDownloadCsv}
+                        className="chronis-btn-dark h-9 px-3.5 text-[12px] rounded-[12px]"
+                    >
+                        <Table2 className="w-3.5 h-3.5" />
+                        <span>Download .csv</span>
                     </button>
                 </div>
             </div>

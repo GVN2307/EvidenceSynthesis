@@ -161,7 +161,7 @@ export function ManualEntry() {
                             }`}
                         >
                             <Sparkles className="w-4 h-4 text-violet-3" />
-                            Gemini Cloud (Flash)
+                            Gemini 3.8 Flash
                         </button>
                         <button
                             type="button"
@@ -173,7 +173,7 @@ export function ManualEntry() {
                             }`}
                         >
                             <Cpu className="w-4 h-4 text-violet-3" />
-                            Local WebGPU (Llama 3.2)
+                            Local WebGPU (Qwen 3.5 0.8B)
                         </button>
                     </div>
 

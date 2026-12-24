@@ -7,10 +7,23 @@ Every pull request and push to `main` executes the following checks via `.github
 npm ci
 npm run lint
 npx tsc --noEmit
+npm test
 npm run build
 ```
 
-All four commands must exit with code `0` before merging.
+All five commands must exit with code `0` before merging.
+
+## 1b. Unit Test Suite (`__tests__/`)
+Unit tests run via **Vitest** (`vitest.config.ts`) in Node with `@/*` path resolution:
+
+- `__tests__/synthesis-utils.test.ts` — JSON fence/trailing-comma sanitization, Zod validation & `fullText` hydration, What-If exclusion & confidence clamping, Markdown report generation, and RFC-4180 CSV escaping.
+- `__tests__/schemas.test.ts` — `ContradictionSchema`, `SynthesisResultSchema`, and `DemoSynthesisSchema` validation against valid and out-of-range payloads.
+- `__tests__/store.test.ts` — `useDemoStore` actions (`loadDemoData`, `addPaper`, `setIsAnalyzing`, `reset`).
+
+Run tests in watch mode during development with:
+```bash
+npm run test:watch
+```
 
 ## 2. Repository Test Scripts (`scripts/`)
 The `scripts/` directory contains standalone Node scripts used for validating synthesis prompts, PDF parsing, and Gemini model availability:

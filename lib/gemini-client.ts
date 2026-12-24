@@ -1,5 +1,9 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { DemoPaper, DemoSynthesis } from "@/types/demo";
+import { parseAndValidateSynthesis } from "@/lib/synthesis-utils";
+
+export const DEFAULT_WEBGPU_MODEL = "Qwen3.5-0.8B-q4f16_1-MLC";
+export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 
 export async function synthesizePapersClientSide(
     papers: DemoPaper[],
@@ -126,7 +130,7 @@ export async function synthesizePapersClientSide(
                 onProgress("Initializing WebGPU Engine (checking browser compatibility)...");
             }
 
-            const engine = await CreateMLCEngine("Llama-3.2-1B-Instruct-q4f16_1-MLC", {
+            const engine = await CreateMLCEngine(DEFAULT_WEBGPU_MODEL, {
                 initProgressCallback: (report) => {
                     if (onProgress) {
                         onProgress(`Loading Model weights: ${Math.round(report.progress * 100)}% (${report.text})`);
@@ -160,7 +164,7 @@ export async function synthesizePapersClientSide(
 
         const genAI = new GoogleGenerativeAI(apiKey!);
         const model = genAI.getGenerativeModel({
-            model: "gemini-3.5-flash",
+            model: DEFAULT_GEMINI_MODEL,
             generationConfig: { responseMimeType: "application/json" }
         });
 
@@ -170,33 +174,11 @@ export async function synthesizePapersClientSide(
     }
 
     try {
-        let cleanStr = textResponse.trim();
-        if (cleanStr.startsWith("```")) {
-            cleanStr = cleanStr.replace(/^```(json)?/, "").replace(/```$/, "").trim();
-        }
-        // Remove trailing commas before closing braces/brackets
-        cleanStr = cleanStr.replace(/,\s*([\]}])/g, "$1");
-        
-        const json = JSON.parse(cleanStr);
-        // If the model didn't fill in the fullText of papers (we told it to keep it as ""),
-        // we copy the original fullText back so the UI can reference it.
-        if (json.papers && json.papers.length > 0) {
-            json.papers = json.papers.map((p: { id: string }) => {
-                const originalPaper = papers.find(orig => orig.id === p.id);
-                return {
-                    ...p,
-                    fullText: originalPaper ? originalPaper.fullText : ""
-                };
-            });
-        } else {
-            // Fallback: inject original papers
-            json.papers = papers;
-        }
-        return json as DemoSynthesis;
+        return parseAndValidateSynthesis(textResponse, papers);
     } catch (e) {
-        console.error("Failed to parse LLM response", e);
+        console.error("Failed to parse or validate LLM response", e);
         console.log("Raw Response was:", textResponse);
-        throw new Error("Failed to parse synthesis result. The model returned invalid JSON structure.");
+        throw new Error("Failed to parse synthesis result. The model returned an invalid JSON structure.");
     }
 }
 

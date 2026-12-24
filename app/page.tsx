@@ -185,7 +185,7 @@ export default function Home() {
                             Evidence<span className="text-violet-2">.</span>
                         </p>
                         <p className="text-[14px] text-ink-3">
-                            Client-side evidence synthesis · Gemini API &amp; WebGPU (Llama 3.2)
+                            Client-side evidence synthesis · Gemini 3.8 Flash &amp; WebGPU (Qwen 3.5 0.8B)
                         </p>
                     </div>
                     <p className="font-mono-tabular text-[13px] text-ink-3">

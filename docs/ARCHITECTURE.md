@@ -12,8 +12,8 @@ flowchart TD
     Entry -->|Text & Scanned PDFs| PDF["Client PDF + OCR Pipeline\n(lib/pdf-utils.ts)\npdfjs-dist + tesseract.js"]
     PDF --> Router{"Hybrid LLM Router\n(lib/gemini-client.ts)"}
 
-    Router -->|engineType = 'webgpu'| LocalLLM["WebGPU Engine\n@mlc-ai/web-llm\nLlama-3.2-1B-Instruct-q4f16_1-MLC"]
-    Router -->|engineType = 'gemini'| CloudLLM["Gemini Cloud API\n@google/generative-ai\ngemini-3.5-flash"]
+    Router -->|engineType = 'webgpu'| LocalLLM["WebGPU Engine\n@mlc-ai/web-llm\nQwen3.5-0.8B-q4f16_1-MLC"]
+    Router -->|engineType = 'gemini'| CloudLLM["Gemini Cloud API\n@google/generative-ai\ngemini-3.8-flash"]
 
     LocalLLM -->|Structured JSON| Parser["JSON Sanitizer & Merger\n(lib/gemini-client.ts)"]
     CloudLLM -->|Structured JSON| Parser
@@ -92,8 +92,8 @@ EvidenceSynthesis/
 
 ### 2. Hybrid LLM Synthesis Router (`lib/gemini-client.ts`)
 - Supports two engines:
-  - **WebGPU (`webgpu`)**: Uses `@mlc-ai/web-llm` to load `Llama-3.2-1B-Instruct-q4f16_1-MLC` directly in the browser with JSON-mode output (`response_format: { type: "json_object" }`). Zero API keys required; data never leaves the device.
-  - **Gemini (`gemini`)**: Uses `@google/generative-ai` with `gemini-3.5-flash` and `responseMimeType: "application/json"`. Accepts either `NEXT_PUBLIC_GEMINI_API_KEY` from the environment or a key entered at runtime in the UI.
+  - **WebGPU (`webgpu`)**: Uses `@mlc-ai/web-llm` to load `Qwen3.5-0.8B-q4f16_1-MLC` (~1.6 GB VRAM) directly in the browser with JSON-mode output (`response_format: { type: "json_object" }`). Zero API keys required; data never leaves the device.
+  - **Gemini (`gemini`)**: Uses `@google/generative-ai` with `gemini-3.8-flash` and `responseMimeType: "application/json"`. Accepts either `NEXT_PUBLIC_GEMINI_API_KEY` from the environment or a key entered at runtime in the UI.
 - Sanitizes fenced markdown blocks and trailing commas before `JSON.parse`, then re-attaches original paper `fullText` so downstream components can reference source text without forcing the LLM to echo it.
 
 ### 3. State Management (`lib/store.ts`)

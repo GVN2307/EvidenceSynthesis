@@ -1,6 +1,7 @@
 "use client";
 
 import { useDemoStore } from "@/lib/store";
+import { filterSynthesisByExcludedPapers } from "@/lib/synthesis-utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AgreementGraph } from "@/components/AgreementGraph";
 import { ContradictionCard } from "@/components/ContradictionCard";
@@ -64,23 +65,11 @@ export default function AnalysisDashboard() {
     }
 
     const filteredPapers = papers.filter((p) => !excludedPaperIds.includes(p.id));
-
-    const filteredSynthesis = {
-        ...synthesis,
-        papers: filteredPapers,
-        agreedFindings: synthesis.agreedFindings.filter((finding) =>
-            finding.supportingPapers.some((pid) => !excludedPaperIds.includes(pid))
-        ),
-        contradictions: synthesis.contradictions.filter(
-            (c) =>
-                !excludedPaperIds.includes(c.paperA.id) &&
-                !excludedPaperIds.includes(c.paperB.id)
-        ),
-        synthesisConfidence:
-            papers.length > 0
-                ? Math.max(0.1, synthesis.synthesisConfidence * (filteredPapers.length / papers.length))
-                : synthesis.synthesisConfidence,
-    };
+    const filteredSynthesis = filterSynthesisByExcludedPapers(
+        synthesis,
+        papers,
+        excludedPaperIds
+    );
 
     const confidencePercentage = Math.round(filteredSynthesis.synthesisConfidence * 100);
     const ringCircumference = 2 * Math.PI * 26;
