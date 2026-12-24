@@ -1,7 +1,9 @@
-import { Timestamp } from "firebase/firestore";
-import { SynthesisResult, Contradiction } from "./synthesis";
+import { SynthesisResult } from "./synthesis";
 
 export * from "./synthesis";
+
+/** Structural timestamp compatible with Firestore Timestamp, Date, or ISO string. */
+export type TimestampLike = Date | string | number | { seconds: number; nanoseconds: number };
 
 export type EvidenceStrength = "strong" | "moderate" | "weak";
 export type AnalysisStatus = "idle" | "uploading" | "extracting" | "ready" | "processing" | "complete" | "error";
@@ -34,18 +36,18 @@ export interface Paper {
     tables?: { caption: string; content: string }[];
     figures?: { caption: string; description: string }[];
     key_findings?: string[];
-    upload_timestamp?: Timestamp;
+    upload_timestamp?: TimestampLike;
 }
 
 export interface Analysis {
     id?: string; // Firestore document ID
-    createdAt: Timestamp;
+    createdAt: TimestampLike;
     status: AnalysisStatus;
     papers: PaperMetadata[];
     synthesisResult: SynthesisResult | null;
     errorMessage: string | null;
     userId: string;
-    lastAttemptAt?: Timestamp;
+    lastAttemptAt?: TimestampLike;
 }
 
 // UI specific types

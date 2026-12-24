@@ -57,7 +57,6 @@ export async function extractTextFromPDF(file: File, onProgress?: (progress: num
                     canvasContext: context,
                     viewport: viewport,
                 };
-                // @ts-expect-error - Render parameters vary across pdfjs exports
                 await page.render(renderContext).promise;
                 const { data: { text } } = await tesseractWorker.recognize(canvas);
                 pageText = text;
