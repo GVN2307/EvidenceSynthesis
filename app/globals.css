@@ -4,35 +4,335 @@
 
 @layer base {
   :root {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --radius: 0.5rem;
-  }
-}
+    --void: #050505;
+    --ink: oklch(0.962 0.012 293);
+    --ink-2: oklch(0.815 0.026 293);
+    --ink-3: oklch(0.685 0.036 293);
+    --line: oklch(0.34 0.035 293);
+    --slab: oklch(0.175 0.022 293);
+    --slab-2: oklch(0.215 0.028 293);
+    --slab-3: oklch(0.265 0.035 293);
+    --violet: oklch(0.541 0.247 293);
+    --violet-2: oklch(0.702 0.165 293);
+    --violet-3: oklch(0.811 0.101 293);
+    --bad: oklch(0.74 0.16 16);
+    --ok: #10b981;
+    --warn: oklch(0.82 0.13 78);
 
-@layer base {
+    --edge: clamp(20px, 3.3vw, 60px);
+    --gap: clamp(80px, 12vh, 148px);
+    --out: cubic-bezier(0.16, 1, 0.3, 1);
+    --move: cubic-bezier(0.65, 0, 0.35, 1);
+    --quick: 160ms;
+
+    --plate: linear-gradient(
+      168deg in oklch,
+      oklch(0.985 0.008 293),
+      oklch(0.93 0.022 293) 46%,
+      oklch(0.86 0.042 293)
+    );
+    --veil: linear-gradient(
+      to bottom,
+      rgb(5 5 5 / 0.985) 0%,
+      rgb(5 5 5 / 0.96) 38%,
+      rgb(5 5 5 / 0.86) 56%,
+      rgb(5 5 5 / 0.54) 74%,
+      rgb(5 5 5 / 0.14) 90%,
+      rgb(5 5 5 / 0) 100%
+    );
+
+    /* Shadcn HSL bridges mapped to Chronis obsidian + hue 293 */
+    --background: 0 0% 2%;
+    --foreground: 263 45% 96%;
+    --card: 258 26% 10%;
+    --card-foreground: 263 45% 96%;
+    --popover: 258 26% 11%;
+    --popover-foreground: 263 45% 96%;
+    --primary: 262 83% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 258 22% 15%;
+    --secondary-foreground: 263 35% 92%;
+    --muted: 258 20% 14%;
+    --muted-foreground: 260 18% 65%;
+    --accent: 258 22% 18%;
+    --accent-foreground: 263 45% 96%;
+    --destructive: 355 72% 58%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 258 18% 22%;
+    --input: 258 18% 22%;
+    --ring: 262 80% 78%;
+    --radius: 0.875rem;
+  }
+
   * {
     @apply border-border;
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--void);
+    color: var(--ink);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    scrollbar-color: var(--line) transparent;
   }
 
   body {
-    @apply bg-background text-foreground;
+    background: var(--void);
+    color: var(--ink);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
+
+  ::selection {
+    background: oklch(0.47 0.22 293);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--violet-3);
+    outline-offset: 3px;
+    border-radius: 10px;
+  }
+}
+
+/* ---------- Chronis Ambient Layer ---------- */
+.chronis-haze {
+  position: fixed;
+  inset: 0 0 auto;
+  height: min(760px, 95svh);
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 74% 62% at 50% 0%,
+    oklch(0.40 0.19 293 / 0.28) 0%,
+    oklch(0.40 0.19 293 / 0.20) 20%,
+    oklch(0.40 0.19 293 / 0.11) 40%,
+    oklch(0.40 0.19 293 / 0.04) 64%,
+    transparent 100%
+  );
+}
+
+.chronis-stars {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.42;
+  background-image:
+    radial-gradient(1px 1px at 14% 18%, oklch(0.92 0.04 293 / 0.7), transparent),
+    radial-gradient(1px 1px at 42% 11%, oklch(0.85 0.08 293 / 0.5), transparent),
+    radial-gradient(1.5px 1.5px at 73% 24%, oklch(0.95 0.03 293 / 0.65), transparent),
+    radial-gradient(1px 1px at 88% 9%, oklch(0.80 0.10 293 / 0.45), transparent),
+    radial-gradient(1px 1px at 26% 62%, oklch(0.90 0.05 293 / 0.5), transparent),
+    radial-gradient(1.5px 1.5px at 64% 78%, oklch(0.86 0.08 293 / 0.4), transparent),
+    radial-gradient(1px 1px at 8% 82%, oklch(0.92 0.04 293 / 0.45), transparent),
+    radial-gradient(1px 1px at 93% 68%, oklch(0.88 0.06 293 / 0.55), transparent);
+  background-size: 520px 520px;
+}
+
+.chronis-veil {
+  background: var(--veil);
+}
+
+/* ---------- Typography Helpers ---------- */
+.font-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.042em;
+  text-wrap: balance;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: slashed-zero tabular-nums;
+  font-feature-settings: "zero" 1, "tnum" 1;
+}
+
+.chronis-mark {
+  color: var(--ink);
+  background: linear-gradient(180deg, oklch(0.42 0.16 293), oklch(0.32 0.13 293));
+  border-radius: 0.28em;
+  padding: 0.06em 0.18em;
+  margin-inline: -0.06em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* ---------- Surfaces ---------- */
+.chronis-panel {
+  background: linear-gradient(180deg, var(--slab-2), var(--slab));
+  border: 1px solid oklch(0.34 0.035 293 / 0.55);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.08),
+    0 32px 72px -36px #000;
+}
+
+.chronis-metal {
+  position: relative;
+  background:
+    radial-gradient(
+      120% 70% at 50% 108%,
+      oklch(0.46 0.20 293 / 0.28),
+      transparent 58%
+    ),
+    repeating-linear-gradient(
+      90.7deg,
+      oklch(1 0 0 / 0.015) 0px,
+      oklch(1 0 0 / 0.015) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(180deg, var(--slab-2), var(--slab));
+  border: 1px solid oklch(0.34 0.035 293 / 0.6);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.09),
+    inset 0 -1px 0 oklch(0.60 0.20 293 / 0.16),
+    0 28px 64px -32px #000;
+}
+
+.chronis-recess {
+  background: linear-gradient(180deg, oklch(0.11 0.015 293), oklch(0.145 0.02 293));
+  box-shadow:
+    inset 0 2px 6px oklch(0 0 0 / 0.72),
+    inset 0 0 0 1px oklch(0.34 0.035 293 / 0.58);
+}
+
+.chronis-input {
+  background: linear-gradient(180deg, oklch(0.125 0.017 293), oklch(0.16 0.022 293));
+  box-shadow:
+    inset 0 2px 5px oklch(0 0 0 / 0.65),
+    inset 0 0 0 1px oklch(0.34 0.035 293 / 0.65);
+  color: var(--ink);
+  transition: box-shadow var(--quick) var(--out), background var(--quick) var(--out);
+}
+
+.chronis-input::placeholder {
+  color: oklch(0.56 0.03 293);
+}
+
+.chronis-input:focus {
+  outline: none;
+  box-shadow:
+    inset 0 2px 5px oklch(0 0 0 / 0.6),
+    inset 0 0 0 1.5px var(--violet-2),
+    0 0 0 3px oklch(0.541 0.247 293 / 0.22);
+}
+
+/* ---------- Buttons ---------- */
+.chronis-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 16px;
+  background: var(--plate);
+  color: oklch(0.18 0.05 293);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 oklch(0.70 0.07 293),
+    0 18px 46px -16px oklch(0.54 0.25 293 / 0.55);
+  transition: transform 0.22s var(--out), box-shadow 0.28s var(--out), filter 0.22s var(--out);
+}
+
+.chronis-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 30%,
+    oklch(1 0 0 / 0.65) 50%,
+    transparent 70%
+  );
+  transform: translateX(-115%);
+  transition: transform 0.65s var(--out);
+  pointer-events: none;
+}
+
+.chronis-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 oklch(0.70 0.07 293),
+    0 22px 54px -14px oklch(0.54 0.25 293 / 0.72);
+}
+
+.chronis-btn:hover:not(:disabled)::before {
+  transform: translateX(115%);
+}
+
+.chronis-btn:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.chronis-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.chronis-btn-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--slab-3), var(--slab-2));
+  color: var(--ink);
+  font-weight: 500;
+  border: 1px solid oklch(0.34 0.035 293 / 0.7);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.10);
+  transition: transform 0.2s var(--out), background 0.2s var(--out), border-color 0.2s var(--out);
+}
+
+.chronis-btn-dark:hover:not(:disabled) {
+  border-color: oklch(0.702 0.165 293 / 0.55);
+  background: linear-gradient(180deg, oklch(0.30 0.04 293), var(--slab-3));
+}
+
+.chronis-btn-dark:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+/* ---------- Scrollbars ---------- */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 99px;
+}
+
+/* ---------- ReactFlow Overrides ---------- */
+.react-flow__controls {
+  background: var(--slab) !important;
+  border: 1px solid oklch(0.34 0.035 293 / 0.65) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 16px 32px -12px #000 !important;
+}
+
+.react-flow__controls-button {
+  background: transparent !important;
+  border-bottom: 1px solid oklch(0.34 0.035 293 / 0.4) !important;
+  fill: var(--ink-2) !important;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--slab-3) !important;
+  fill: var(--ink) !important;
 }

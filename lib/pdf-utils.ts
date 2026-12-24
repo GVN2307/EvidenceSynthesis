@@ -9,9 +9,10 @@ export async function extractTextFromPDF(file: File, onProgress?: (progress: num
     const pdfjs = await import("pdfjs-dist");
     const { createWorker } = await import("tesseract.js");
 
-    // Set worker to local file in public folder
+    // Set worker to local file in public folder (respects GitHub Pages basePath)
     if (!pdfjs.GlobalWorkerOptions.workerSrc) {
-        pdfjs.GlobalWorkerOptions.workerSrc = `/pdf.worker.mjs`;
+        const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+        pdfjs.GlobalWorkerOptions.workerSrc = `${basePath}/pdf.worker.mjs`;
     }
 
     const arrayBuffer = await file.arrayBuffer();

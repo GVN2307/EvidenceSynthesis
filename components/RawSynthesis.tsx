@@ -1,6 +1,5 @@
 "use client";
 
-import { Card } from "@/components/ui/card";
 import { DemoSynthesis } from "@/types/demo";
 import { Copy, FileDown, Code, CheckCircle2 } from "lucide-react";
 import { useState } from "react";
@@ -19,25 +18,30 @@ export function RawSynthesis({ result }: RawSynthesisProps) {
     };
 
     const handleDownload = () => {
-        const mdContent = `
-# Evidence Synthesis Report: ${result.topic}
+        const mdContent = [
+            `# Evidence Synthesis Report: ${result.topic}`,
+            "",
+            `## Key Recommendation`,
+            result.keyRecommendation,
+            "",
+            `## Confidence`,
+            `Global Confidence: ${Math.round(result.synthesisConfidence * 100)}%`,
+            "",
+            `## Agreed Findings`,
+            ...result.agreedFindings.map(
+                (f) => `- ${f.claim} (Confidence: ${Math.round(f.confidence * 100)}%)`
+            ),
+            "",
+            `## Contradictions`,
+            ...result.contradictions.map((c) => `- **${c.outcome}**: ${c.resolution}`),
+            ...(result.evidenceGaps?.length
+                ? ["", "## Evidence Gaps", ...result.evidenceGaps.map((g) => `- ${g}`)]
+                : []),
+        ].join("\n");
 
-## Key Recommendation
-${result.keyRecommendation}
-
-## Confidence
-Global Confidence: ${Math.round(result.synthesisConfidence * 100)}%
-
-## Agreed Findings
-${result.agreedFindings.map(f => `- ${f.claim} (Confidence: ${Math.round(f.confidence * 100)}%)`).join('\n')}
-
-## Contradictions
-${result.contradictions.map(c => `- ${c.outcome}: ${c.resolution}`).join('\n')}
-        `.trim();
-
-        const blob = new Blob([mdContent], { type: 'text/markdown' });
+        const blob = new Blob([mdContent], { type: "text/markdown" });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
+        const a = document.createElement("a");
         a.href = url;
         a.download = `synthesis-${result.id}.md`;
         document.body.appendChild(a);
@@ -47,45 +51,47 @@ ${result.contradictions.map(c => `- ${c.outcome}: ${c.resolution}`).join('\n')}
     };
 
     return (
-        <Card className="bg-[#151520] border-slate-800 overflow-hidden">
-            <div className="p-4 bg-slate-900 border-b border-slate-800 flex justify-between items-center">
-                <div className="flex items-center gap-2">
-                    <Code className="w-4 h-4 text-primary" />
-                    <span className="text-xs font-bold uppercase tracking-widest">Synthesis JSON Output</span>
+        <div className="chronis-panel rounded-[28px] overflow-hidden">
+            <div className="px-6 py-4 border-b border-line/40 flex flex-wrap justify-between items-center gap-3">
+                <div className="flex items-center gap-2.5">
+                    <Code className="w-4 h-4 text-violet-3" />
+                    <span className="text-[13px] font-medium text-ink">
+                        Synthesis JSON
+                    </span>
                 </div>
                 <div className="flex items-center gap-2">
                     <button
                         onClick={handleCopy}
-                        className="p-2 hover:bg-slate-800 rounded-md transition-colors flex items-center gap-2 text-[10px] font-bold text-slate-400"
+                        className="chronis-btn-dark h-9 px-3.5 text-[12px] rounded-[12px]"
                     >
                         {copied ? (
                             <>
                                 <CheckCircle2 className="w-3.5 h-3.5 text-agreement" />
-                                <span className="text-agreement">COPIED</span>
+                                <span className="text-agreement">Copied</span>
                             </>
                         ) : (
                             <>
                                 <Copy className="w-3.5 h-3.5" />
-                                <span>COPY JSON</span>
+                                <span>Copy JSON</span>
                             </>
                         )}
                     </button>
                     <button
                         onClick={handleDownload}
-                        className="p-2 hover:bg-slate-800 rounded-md transition-colors flex items-center gap-2 text-[10px] font-bold text-slate-400"
+                        className="chronis-btn-dark h-9 px-3.5 text-[12px] rounded-[12px]"
                     >
                         <FileDown className="w-3.5 h-3.5" />
-                        <span>DOWNLOAD .MD</span>
+                        <span>Download .md</span>
                     </button>
                 </div>
             </div>
             <div className="p-6">
-                <pre className="bg-[#0a0a0f] p-6 rounded-xl border border-slate-800 overflow-x-auto">
-                    <code className="text-[10px] md:text-sm font-mono text-agreement leading-relaxed">
+                <pre className="chronis-recess p-5 rounded-[18px] overflow-x-auto custom-scrollbar max-h-[640px]">
+                    <code className="text-[12px] md:text-[13px] font-mono-tabular text-ink-2 leading-[1.6]">
                         {JSON.stringify(result, null, 2)}
                     </code>
                 </pre>
             </div>
-        </Card>
+        </div>
     );
 }

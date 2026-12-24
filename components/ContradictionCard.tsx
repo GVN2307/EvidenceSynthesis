@@ -1,100 +1,120 @@
 "use client";
 
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
-import { DemoSynthesis } from "@/types/demo"; // Import new type
-import { AlertTriangle, FileText } from "lucide-react";
-
+import { useState } from "react";
+import { DemoSynthesis } from "@/types/demo";
+import { AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
 
 interface ContradictionCardProps {
-    // Extract the Contradiction type from DemoSynthesis
-    contradiction: DemoSynthesis['contradictions'][0];
+    contradiction: DemoSynthesis["contradictions"][0];
 }
 
 export function ContradictionCard({ contradiction }: ContradictionCardProps) {
+    const [expanded, setExpanded] = useState(false);
     const confidencePercent = Math.round(contradiction.confidenceInResolution * 100);
 
+    const hasLongQuote =
+        contradiction.paperA.evidence.length > 100 ||
+        contradiction.paperB.evidence.length > 100;
+
     return (
-        <Card className="bg-[#151520] border-slate-800 flex flex-col h-full overflow-hidden hover:border-contradiction/30 transition-colors group">
+        <article className="chronis-metal rounded-[24px] flex flex-col h-full overflow-hidden transition-transform duration-300 hover:-translate-y-1">
             {/* Header */}
-            <div className="p-4 border-b border-slate-800 bg-contradiction/5 flex justify-between items-start gap-4">
+            <div className="px-6 pt-6 pb-4 border-b border-line/35 flex justify-between items-start gap-4">
                 <div className="space-y-1">
-                    <p className="text-[10px] text-contradiction font-bold uppercase tracking-widest">Disputed Metric</p>
-                    <h4 className="font-bold text-slate-200">{contradiction.outcome}</h4>
+                    <p className="text-[12px] font-medium text-contradiction">
+                        Disputed outcome
+                    </p>
+                    <h4 className="font-display text-[20px] font-medium tracking-[-0.025em] leading-[1.2] text-ink">
+                        {contradiction.outcome}
+                    </h4>
                 </div>
-                <Badge variant="outline" className="bg-slate-900 border-slate-700 text-slate-400 whitespace-nowrap">
-                    ID: {contradiction.id}
-                </Badge>
+                <span className="font-mono-tabular text-[11px] px-2.5 py-1 rounded-full chronis-recess text-ink-3 shrink-0">
+                    {contradiction.id}
+                </span>
             </div>
 
-            {/* Comparison */}
-            <div className="p-4 flex-grow space-y-6">
-                <div className="grid grid-cols-2 gap-4 relative">
-                    <div className="absolute left-1/2 top-0 bottom-0 w-px bg-slate-800 hidden md:block" />
-
-                    {/* Paper A */}
-                    <div className="space-y-3">
-                        <div className="flex items-center gap-2">
-                            <div className="w-5 h-5 rounded bg-slate-800 flex items-center justify-center text-[10px] text-slate-400">A</div>
-                            <span className="text-[10px] text-slate-500 font-mono">#{contradiction.paperA.id}</span>
+            {/* Paper A vs Paper B */}
+            <div className="p-6 flex-grow space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="chronis-recess rounded-[16px] p-4 space-y-2.5">
+                        <div className="flex items-center justify-between text-[11px] font-mono-tabular text-ink-3">
+                            <span className="text-violet-3">Study A</span>
+                            <span>{contradiction.paperA.id}</span>
                         </div>
-                        <div className="space-y-2">
-                            <div className="flex items-center gap-2">
-                                <FileText className="w-4 h-4 text-slate-400" />
-                                <span className="text-xs font-bold text-slate-300 uppercase">Finding</span>
-                            </div>
-                            <p className="text-xs text-slate-400 leading-relaxed italic">&quot;{contradiction.paperA.claim}&quot;</p>
-                            <div className="text-[10px] text-slate-500 border-l border-slate-800 pl-2">
-                                Evidence: {contradiction.paperA.evidence.substring(0, 50)}...
-                            </div>
-                        </div>
+                        <p className="text-[13.5px] leading-[1.5] text-ink">
+                            &ldquo;{contradiction.paperA.claim}&rdquo;
+                        </p>
+                        <p className="text-[12px] leading-[1.5] text-ink-3 border-l-2 border-violet-2/40 pl-2.5">
+                            {expanded
+                                ? contradiction.paperA.evidence
+                                : contradiction.paperA.evidence.slice(0, 100) +
+                                  (contradiction.paperA.evidence.length > 100 ? "…" : "")}
+                        </p>
                     </div>
 
-                    {/* Paper B */}
-                    <div className="space-y-3">
-                        <div className="flex items-center gap-2 justify-end">
-                            <span className="text-[10px] text-slate-500 font-mono">#{contradiction.paperB.id}</span>
-                            <div className="w-5 h-5 rounded bg-slate-800 flex items-center justify-center text-[10px] text-slate-400">B</div>
+                    <div className="chronis-recess rounded-[16px] p-4 space-y-2.5">
+                        <div className="flex items-center justify-between text-[11px] font-mono-tabular text-ink-3">
+                            <span className="text-contradiction">Study B</span>
+                            <span>{contradiction.paperB.id}</span>
                         </div>
-                        <div className="space-y-2 text-right">
-                            <div className="flex items-center gap-2 justify-end">
-                                <span className="text-xs font-bold text-slate-300 uppercase">Finding</span>
-                                <FileText className="w-4 h-4 text-slate-400" />
-                            </div>
-                            <p className="text-xs text-slate-400 leading-relaxed italic">&quot;{contradiction.paperB.claim}&quot;</p>
-                            <div className="text-[10px] text-slate-500 border-r border-slate-800 pr-2">
-                                Evidence: {contradiction.paperB.evidence.substring(0, 50)}...
-                            </div>
-                        </div>
+                        <p className="text-[13.5px] leading-[1.5] text-ink">
+                            &ldquo;{contradiction.paperB.claim}&rdquo;
+                        </p>
+                        <p className="text-[12px] leading-[1.5] text-ink-3 border-l-2 border-contradiction/40 pl-2.5">
+                            {expanded
+                                ? contradiction.paperB.evidence
+                                : contradiction.paperB.evidence.slice(0, 100) +
+                                  (contradiction.paperB.evidence.length > 100 ? "…" : "")}
+                        </p>
                     </div>
                 </div>
 
+                {hasLongQuote && (
+                    <button
+                        type="button"
+                        onClick={() => setExpanded((prev) => !prev)}
+                        className="inline-flex items-center gap-1.5 text-[12px] font-medium text-violet-3 hover:text-ink transition-colors"
+                    >
+                        {expanded ? (
+                            <>
+                                Show less <ChevronUp className="w-3.5 h-3.5" />
+                            </>
+                        ) : (
+                            <>
+                                Show full quotes <ChevronDown className="w-3.5 h-3.5" />
+                            </>
+                        )}
+                    </button>
+                )}
+
                 {/* Root Cause */}
-                <div className="bg-[#0a0a0f] p-3 rounded-lg border border-slate-800 space-y-2">
-                    <h5 className="text-[10px] font-bold text-uncertainty uppercase flex items-center gap-1">
-                        <AlertTriangle className="w-3 h-3" /> Root Cause: {contradiction.rootCause}
-                    </h5>
-                    {/* We used to have full text analysis here, now it's just the resolution mostly */}
+                <div className="flex items-center gap-2 text-[12.5px] text-uncertainty bg-uncertainty/10 border border-uncertainty/20 rounded-[12px] px-3.5 py-2.5">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                    <span className="leading-snug">{contradiction.rootCause}</span>
                 </div>
 
                 {/* Resolution */}
-                <div className="space-y-2">
-                    <h5 className="text-[10px] font-bold text-agreement uppercase">Proposed Resolution</h5>
-                    <p className="text-xs text-slate-300 leading-relaxed border-l-2 border-agreement pl-3">
+                <div className="space-y-1.5">
+                    <p className="text-[12px] font-medium text-agreement">Resolution</p>
+                    <p className="text-[13.5px] leading-[1.58] text-ink-2 border-l-2 border-agreement/60 pl-3">
                         {contradiction.resolution}
                     </p>
                 </div>
             </div>
 
             {/* Footer */}
-            <div className="p-4 bg-slate-900/50 border-t border-slate-800 space-y-2">
-                <div className="flex justify-between text-[10px]">
-                    <span className="text-slate-500 uppercase font-bold">Resolution Confidence</span>
-                    <span className="text-agreement font-mono">{confidencePercent}%</span>
+            <div className="px-6 py-4 bg-black/25 border-t border-line/35 space-y-2">
+                <div className="flex justify-between items-center text-[12px]">
+                    <span className="text-ink-3">Resolution confidence</span>
+                    <span className="font-mono-tabular text-ink">{confidencePercent}%</span>
                 </div>
-                <Progress value={confidencePercent} className="h-1 bg-slate-800" />
+                <div className="h-1.5 w-full rounded-full bg-slab-3 overflow-hidden">
+                    <div
+                        className="h-full rounded-full bg-gradient-to-r from-violet-2 to-agreement transition-all duration-500"
+                        style={{ width: `${confidencePercent}%` }}
+                    />
+                </div>
             </div>
-        </Card>
+        </article>
     );
 }

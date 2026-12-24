@@ -13,9 +13,8 @@ import {
     PolarAngleAxis,
     PolarRadiusAxis,
     Radar,
-    Cell
-} from 'recharts';
-import { Card } from "@/components/ui/card";
+    Cell,
+} from "recharts";
 import { DemoSynthesis, DemoPaper } from "@/types/demo";
 
 interface EvidenceQualityProps {
@@ -24,150 +23,198 @@ interface EvidenceQualityProps {
 }
 
 export function EvidenceQuality({ synthesisResult, papers }: EvidenceQualityProps) {
-    // 1. Quality Scores Data (Derived from Paper Confidence)
-    const qualityData = papers.map(p => {
-        const avgConfidence = p.keyFindings.length > 0
-            ? p.keyFindings.reduce((sum, f) => sum + f.confidence, 0) / p.keyFindings.length
-            : 0.7; // Fallback
+    const qualityData = papers.map((p) => {
+        const avgConfidence =
+            p.keyFindings.length > 0
+                ? p.keyFindings.reduce((sum, f) => sum + f.confidence, 0) / p.keyFindings.length
+                : 0.7;
 
         return {
             name: p.id,
-            score: avgConfidence,
-            title: p.title
+            score: Number(avgConfidence.toFixed(2)),
+            title: p.title,
         };
     });
 
-    // 2. Risk of Bias Data (Dimensions) - Mocked for now as we don't have granular bias data in DemoPaper
     const biasData = [
-        { subject: 'Funding Bias', A: 0.8, fullMark: 1.0 },
-        { subject: 'Small Sample', A: 0.6, fullMark: 1.0 },
-        { subject: 'Measurement', A: 0.9, fullMark: 1.0 },
-        { subject: 'Reporting', A: 0.7, fullMark: 1.0 },
-        { subject: 'Confounding', A: 0.5, fullMark: 1.0 },
+        { subject: "Funding", A: 0.8, fullMark: 1.0 },
+        { subject: "Sample Size", A: 0.6, fullMark: 1.0 },
+        { subject: "Measurement", A: 0.9, fullMark: 1.0 },
+        { subject: "Reporting", A: 0.7, fullMark: 1.0 },
+        { subject: "Confounding", A: 0.5, fullMark: 1.0 },
     ];
 
-    // 3. Study Types Data (Derived from papers)
-    const studyTypeCounts = papers.reduce((acc, paper) => {
-        const type = paper.studyType || 'Unknown';
-        if (!acc[type]) {
-            acc[type] = { count: 0, qualitySum: 0 };
-        }
-        acc[type].count += 1;
+    const studyTypeCounts = papers.reduce(
+        (acc, paper) => {
+            const type = paper.studyType || "Unknown";
+            if (!acc[type]) {
+                acc[type] = { count: 0, qualitySum: 0 };
+            }
+            acc[type].count += 1;
 
-        // Calculate quality from findings
-        const paperQuality = paper.keyFindings.length > 0
-            ? paper.keyFindings.reduce((sum, f) => sum + f.confidence, 0) / paper.keyFindings.length
-            : 0.7;
+            const paperQuality =
+                paper.keyFindings.length > 0
+                    ? paper.keyFindings.reduce((sum, f) => sum + f.confidence, 0) /
+                      paper.keyFindings.length
+                    : 0.7;
 
-        acc[type].qualitySum += paperQuality;
-        return acc;
-    }, {} as Record<string, { count: number, qualitySum: number }>);
+            acc[type].qualitySum += paperQuality;
+            return acc;
+        },
+        {} as Record<string, { count: number; qualitySum: number }>
+    );
 
     const studyTypesData = Object.entries(studyTypeCounts).map(([name, data]) => ({
         name: name.toUpperCase(),
         count: data.count,
-        quality: data.qualitySum / data.count
+        quality: data.qualitySum / data.count,
     }));
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Paper Quality Bar Chart */}
-            <Card className="bg-[#151520] border-slate-800 p-6 space-y-6">
+            <div className="chronis-panel rounded-[28px] p-7 space-y-6">
                 <div className="space-y-1">
-                    <h3 className="text-lg font-bold">Paper Quality Scores</h3>
-                    <p className="text-xs text-slate-400">Aggregated reliability score across internal consistency and methodology.</p>
+                    <h3 className="font-display text-xl font-medium tracking-[-0.025em] text-ink">
+                        Paper quality scores
+                    </h3>
+                    <p className="text-[13.5px] text-ink-3">
+                        Average extracted finding confidence per active paper.
+                    </p>
                 </div>
                 <div className="h-[300px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={qualityData}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                            <CartesianGrid
+                                strokeDasharray="3 4"
+                                stroke="rgba(157, 124, 244, 0.14)"
+                                vertical={false}
+                            />
                             <XAxis
                                 dataKey="name"
-                                stroke="#94a3b8"
-                                fontSize={10}
+                                stroke="#9d92b8"
+                                fontSize={12}
                                 tickLine={false}
                                 axisLine={false}
                             />
                             <YAxis
-                                stroke="#94a3b8"
-                                fontSize={10}
+                                stroke="#9d92b8"
+                                fontSize={12}
                                 tickLine={false}
                                 axisLine={false}
                                 domain={[0, 1]}
                             />
                             <Tooltip
-                                contentStyle={{ backgroundColor: '#0a0a0f', borderColor: '#334155', fontSize: '12px' }}
-                                itemStyle={{ color: '#10b981' }}
+                                cursor={{ fill: "rgba(124, 58, 237, 0.08)" }}
+                                contentStyle={{
+                                    backgroundColor: "#15121f",
+                                    borderColor: "rgba(157, 124, 244, 0.35)",
+                                    borderRadius: "14px",
+                                    fontSize: "12px",
+                                    color: "#f3f0fb",
+                                }}
+                                itemStyle={{ color: "#10b981" }}
                             />
-                            <Bar dataKey="score" radius={[4, 4, 0, 0]}>
+                            <Bar dataKey="score" radius={[10, 10, 4, 4]}>
                                 {qualityData.map((entry, index) => (
-                                    <Cell key={`cell-${index}`} fill={entry.score > 0.8 ? '#10b981' : '#3b82f6'} />
+                                    <Cell
+                                        key={`cell-${index}`}
+                                        fill={entry.score > 0.85 ? "#10b981" : "#9d7cf4"}
+                                    />
                                 ))}
                             </Bar>
                         </BarChart>
                     </ResponsiveContainer>
                 </div>
-            </Card>
+            </div>
 
             {/* Risk of Bias Radar */}
-            <Card className="bg-[#151520] border-slate-800 p-6 space-y-6">
+            <div className="chronis-panel rounded-[28px] p-7 space-y-6">
                 <div className="space-y-1">
-                    <h3 className="text-lg font-bold">Meta-Research Risk of Bias</h3>
-                    <p className="text-xs text-slate-400">Dimensional analysis of potential systematic errors across the paper set.</p>
+                    <h3 className="font-display text-xl font-medium tracking-[-0.025em] text-ink">
+                        Risk of bias profile
+                    </h3>
+                    <p className="text-[13.5px] text-ink-3">
+                        Indicative bias dimensions alongside extracted methodological flags.
+                    </p>
                 </div>
-                <div className="h-[300px] w-full flex items-center justify-center">
+                <div className="h-[260px] w-full flex items-center justify-center">
                     <ResponsiveContainer width="100%" height="100%">
-                        <RadarChart cx="50%" cy="50%" outerRadius="80%" data={biasData}>
-                            <PolarGrid stroke="#334155" />
-                            <PolarAngleAxis dataKey="subject" tick={{ fill: '#94a3b8', fontSize: 10 }} />
-                            <PolarRadiusAxis angle={30} domain={[0, 1]} tick={false} axisLine={false} />
+                        <RadarChart cx="50%" cy="50%" outerRadius="78%" data={biasData}>
+                            <PolarGrid stroke="rgba(157, 124, 244, 0.22)" />
+                            <PolarAngleAxis
+                                dataKey="subject"
+                                tick={{ fill: "#c5bddb", fontSize: 12 }}
+                            />
+                            <PolarRadiusAxis
+                                angle={30}
+                                domain={[0, 1]}
+                                tick={false}
+                                axisLine={false}
+                            />
                             <Radar
-                                name="Bias Score"
+                                name="Bias"
                                 dataKey="A"
-                                stroke="#ef4444"
-                                fill="#ef4444"
-                                fillOpacity={0.3}
+                                stroke="#ec6b7c"
+                                fill="#ec6b7c"
+                                fillOpacity={0.22}
                             />
                         </RadarChart>
                     </ResponsiveContainer>
                 </div>
-                <div className="flex flex-wrap gap-2 pt-2">
-                    {synthesisResult.methodologyComparison?.riskOfBias?.map((bias, i) => (
-                        <div key={i} className="px-2 py-1 rounded bg-contradiction/10 text-contradiction text-[10px] border border-contradiction/20">
+                <div className="flex flex-wrap gap-2">
+                    {(
+                        synthesisResult.methodologyComparison?.riskOfBias?.length
+                            ? synthesisResult.methodologyComparison.riskOfBias
+                            : ["Selection bias", "Performance bias", "Attrition bias"]
+                    ).map((bias, i) => (
+                        <span
+                            key={i}
+                            className="px-3 py-1.5 rounded-full bg-contradiction/10 text-contradiction text-[12px] border border-contradiction/20"
+                        >
                             {bias}
-                        </div>
-                    )) || (
-                        ["Selection Bias", "Performance Bias", "Attrition Bias"].map((bias, i) => (
-                            <div key={i} className="px-2 py-1 rounded bg-contradiction/10 text-contradiction text-[10px] border border-contradiction/20">
-                                {bias}
-                            </div>
-                        ))
-                    )}
+                        </span>
+                    ))}
                 </div>
-            </Card>
+            </div>
 
-            {/* Study Types Distribution */}
-            <Card className="bg-[#151520] border-slate-800 p-6 space-y-6 lg:col-span-2">
+            {/* Methodological Composition */}
+            <div className="chronis-metal rounded-[28px] p-7 space-y-6 lg:col-span-2">
                 <div className="space-y-1">
-                    <h3 className="text-lg font-bold">Methodological Composition</h3>
-                    <p className="text-xs text-slate-400">Distribution of study designs and their relative quality averages.</p>
+                    <h3 className="font-display text-xl font-medium tracking-[-0.025em] text-ink">
+                        Methodological composition
+                    </h3>
+                    <p className="text-[13.5px] text-ink-3">
+                        Distribution of study designs across the active literature set.
+                    </p>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     {studyTypesData.map((type, i) => (
-                        <div key={i} className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex flex-col items-center gap-2">
-                            <span className="text-[10px] text-slate-500 uppercase font-bold tracking-widest">{type.name}</span>
-                            <span className="text-3xl font-bold font-mono text-primary">{type.count}</span>
-                            <div className="w-full h-1 bg-slate-800 rounded-full overflow-hidden">
-                                <div
-                                    className="h-full bg-agreement"
-                                    style={{ width: `${type.quality * 100}%` }}
-                                />
+                        <div
+                            key={i}
+                            className="chronis-recess rounded-[20px] p-5 flex flex-col gap-3"
+                        >
+                            <span className="text-[12px] text-ink-3 font-mono-tabular">
+                                {type.name}
+                            </span>
+                            <span className="font-mono-tabular text-4xl font-semibold text-ink tracking-[-0.03em]">
+                                {type.count}
+                            </span>
+                            <div className="space-y-1.5">
+                                <div className="w-full h-1.5 bg-slab-3 rounded-full overflow-hidden">
+                                    <div
+                                        className="h-full rounded-full bg-gradient-to-r from-violet-2 to-agreement"
+                                        style={{ width: `${type.quality * 100}%` }}
+                                    />
+                                </div>
+                                <span className="font-mono-tabular text-[11px] text-ink-2">
+                                    {(type.quality * 100).toFixed(0)}% avg quality
+                                </span>
                             </div>
-                            <span className="text-[10px] text-agreement font-mono">{(type.quality * 100).toFixed(0)}% Avg Quality</span>
                         </div>
                     ))}
                 </div>
-            </Card>
+            </div>
         </div>
     );
 }

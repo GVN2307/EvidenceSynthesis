@@ -9,9 +9,22 @@ module.exports = {
     theme: {
         extend: {
             colors: {
+                void: '#050505',
+                ink: 'var(--ink)',
+                'ink-2': 'var(--ink-2)',
+                'ink-3': 'var(--ink-3)',
+                line: 'var(--line)',
+                slab: 'var(--slab)',
+                'slab-2': 'var(--slab-2)',
+                'slab-3': 'var(--slab-3)',
+                violet: {
+                    DEFAULT: 'var(--violet)',
+                    2: 'var(--violet-2)',
+                    3: 'var(--violet-3)',
+                },
                 agreement: '#10b981',
-                contradiction: '#ef4444',
-                uncertainty: '#f59e0b',
+                contradiction: '#ec6b7c',
+                uncertainty: '#e6b85c',
                 background: 'hsl(var(--background))',
                 foreground: 'hsl(var(--foreground))',
                 card: {
@@ -53,10 +66,17 @@ module.exports = {
                     '5': 'hsl(var(--chart-5))'
                 }
             },
+            fontFamily: {
+                display: ['var(--font-display)', 'system-ui', 'sans-serif'],
+                sans: ['var(--font-sans)', 'system-ui', '-apple-system', 'sans-serif'],
+                mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
+            },
             borderRadius: {
                 lg: 'var(--radius)',
                 md: 'calc(var(--radius) - 2px)',
-                sm: 'calc(var(--radius) - 4px)'
+                sm: 'calc(var(--radius) - 4px)',
+                panel: '28px',
+                card: '22px',
             }
         }
     },

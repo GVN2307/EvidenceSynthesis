@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { DemoPaper } from "@/types/demo";
 import { Switch } from "@/components/ui/switch";
-import { Beaker, TrendingDown, Filter } from "lucide-react";
+import { SlidersHorizontal, TrendingDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface WhatIfAnalysisProps {
@@ -17,46 +15,62 @@ interface WhatIfAnalysisProps {
 export function WhatIfAnalysis({ papers, excludedIds, onTogglePaper }: WhatIfAnalysisProps) {
     const [isOpen, setIsOpen] = useState(false);
 
-    const impactScore = excludedIds.length > 0 ? (excludedIds.length / papers.length) * 100 : 0;
+    const impactScore =
+        excludedIds.length > 0 && papers.length > 0
+            ? (excludedIds.length / papers.length) * 100
+            : 0;
 
     return (
         <div className="relative">
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 className={cn(
-                    "inline-flex items-center gap-2 px-4 py-2 rounded-md font-bold text-xs border transition-all",
+                    "inline-flex items-center gap-2 h-10 px-4 rounded-[14px] text-[13px] font-medium transition-all",
                     excludedIds.length > 0
-                        ? "bg-uncertainty/20 border-uncertainty text-uncertainty shadow-[0_0_15px_rgba(245,158,11,0.2)]"
-                        : "bg-slate-900 border-slate-800 text-slate-400 hover:border-primary/50"
+                        ? "bg-uncertainty/15 border border-uncertainty/45 text-uncertainty"
+                        : "chronis-btn-dark"
                 )}
             >
-                <Beaker className="w-4 h-4" />
-                {excludedIds.length > 0 ? `Hypothetical: -${excludedIds.length} Papers` : '"What If" Mode'}
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                {excludedIds.length > 0
+                    ? `What-If (−${excludedIds.length})`
+                    : "What-If"}
             </button>
 
             {isOpen && (
                 <>
                     <div
-                        className="fixed inset-0 z-40 bg-[#0a0a0f]/60 backdrop-blur-sm"
+                        className="fixed inset-0 z-40 bg-black/65"
                         onClick={() => setIsOpen(false)}
                     />
-                    <Card className="absolute top-full mt-4 right-0 w-[400px] bg-[#151520] border-slate-700 shadow-2xl z-50 overflow-hidden">
-                        <div className="p-4 border-b border-slate-700 bg-slate-900/50 flex justify-between items-center">
-                            <h3 className="text-sm font-bold flex items-center gap-2">
-                                <Filter className="w-4 h-4 text-primary" /> Sensitivity Analysis
+                    <div className="chronis-panel rounded-[24px] absolute top-full mt-3 right-0 w-[360px] max-w-[90vw] z-50 overflow-hidden">
+                        <div className="px-5 py-4 border-b border-line/40 flex justify-between items-center">
+                            <h3 className="font-display text-[16px] font-medium text-ink">
+                                Sensitivity analysis
                             </h3>
-                            <Badge className="bg-primary/20 text-primary border-0">ACTIVE</Badge>
+                            <span className="font-mono-tabular text-[11px] px-2.5 py-0.5 rounded-full bg-violet/20 text-violet-3">
+                                Live
+                            </span>
                         </div>
 
-                        <div className="p-6 space-y-6">
-                            <div className="space-y-4">
-                                <p className="text-[10px] text-slate-500 uppercase font-black tracking-widest">Toggle Papers to Recalculate</p>
-                                <div className="space-y-3">
+                        <div className="p-5 space-y-5">
+                            <div className="space-y-2.5">
+                                <p className="text-[12px] text-ink-3">
+                                    Toggle studies to recalculate graph &amp; confidence
+                                </p>
+                                <div className="space-y-2 max-h-[260px] overflow-y-auto custom-scrollbar pr-1">
                                     {papers.map((p) => (
-                                        <div key={p.id} className="flex items-center justify-between gap-4 p-2 rounded-lg bg-[#0a0a0f] border border-slate-800/50">
+                                        <div
+                                            key={p.id}
+                                            className="flex items-center justify-between gap-3 p-3 rounded-[14px] chronis-recess"
+                                        >
                                             <div className="flex flex-col overflow-hidden">
-                                                <span className="text-[10px] font-mono text-slate-500">#{p.id}</span>
-                                                <span className="text-xs font-bold truncate text-slate-300">{p.title}</span>
+                                                <span className="font-mono-tabular text-[11px] text-ink-3">
+                                                    {p.id} · {p.studyType?.toUpperCase()}
+                                                </span>
+                                                <span className="text-[13px] font-medium truncate text-ink">
+                                                    {p.title}
+                                                </span>
                                             </div>
                                             <Switch
                                                 checked={!excludedIds.includes(p.id)}
@@ -69,30 +83,26 @@ export function WhatIfAnalysis({ papers, excludedIds, onTogglePaper }: WhatIfAna
                             </div>
 
                             {excludedIds.length > 0 && (
-                                <div className="space-y-4 pt-4 border-t border-slate-800">
-                                    <div className="flex items-center gap-3">
-                                        <div className="p-2 rounded bg-contradiction/10">
-                                            <TrendingDown className="w-4 h-4 text-contradiction" />
-                                        </div>
-                                        <div>
-                                            <p className="text-[10px] text-slate-500 uppercase font-bold">Inference Shift</p>
-                                            <p className="text-xs text-slate-200">Confidence would drop by <span className="text-contradiction font-bold">{impactScore.toFixed(0)}%</span></p>
-                                        </div>
-                                    </div>
-                                    <div className="p-3 rounded-lg bg-uncertainty/5 border border-uncertainty/10 text-[10px] text-uncertainty/80 leading-relaxed italic">
-                                        &quot;Removing these studies eliminates direct contradictions in methodology, but reduces overall statistical power of the synthesis.&quot;
-                                    </div>
+                                <div className="flex items-center gap-3 p-3.5 rounded-[14px] bg-contradiction/10 border border-contradiction/20">
+                                    <TrendingDown className="w-4 h-4 text-contradiction shrink-0" />
+                                    <p className="text-[12.5px] text-ink-2">
+                                        Confidence reduced by{" "}
+                                        <span className="font-mono-tabular text-contradiction font-medium">
+                                            {impactScore.toFixed(0)}%
+                                        </span>{" "}
+                                        with {excludedIds.length} excluded
+                                    </p>
                                 </div>
                             )}
 
                             <button
                                 onClick={() => setIsOpen(false)}
-                                className="w-full py-2 bg-primary text-white text-xs font-bold rounded-lg hover:bg-primary/90 transition-colors"
+                                className="chronis-btn w-full !min-h-[44px] !rounded-[14px] text-[14px]"
                             >
-                                Apply Hypothetical Layout
+                                Apply view
                             </button>
                         </div>
-                    </Card>
+                    </div>
                 </>
             )}
         </div>

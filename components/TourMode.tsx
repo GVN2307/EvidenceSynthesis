@@ -1,32 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { X, ArrowRight, MousePointer2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const steps = [
     {
-        target: "upload-zone",
-        content: "Start by dropping 2-5 research papers here. We support academic PDF formats.",
-        position: "bottom"
+        content: "Start by adding 2–5 research papers on the home page. PDFs and pasted abstracts both work.",
     },
     {
-        target: "agreement-tab",
-        content: "The Agreement Map visualizes shared findings across studies in real-time.",
-        position: "top"
+        content: "The Agreement Map connects consensus claims in emerald and conflicts in rose.",
     },
     {
-        target: "contradiction-tab",
-        content: "Deep-dive into conflicting data. We analyze root causes like population and dose bias.",
-        position: "top"
+        content: "Open Contradictions to inspect full evidence quotes, root causes, and proposed resolutions.",
     },
     {
-        target: "what-if-mode",
-        content: "Perform sensitivity analysis. Toggle papers to see how conclusions shift.",
-        position: "left"
-    }
+        content: "Toggle What-If in the top bar to exclude any study and watch confidence shift live.",
+    },
 ];
 
 export function TourMode() {
@@ -37,7 +27,7 @@ export function TourMode() {
         const hasSeenTour = localStorage.getItem("hasSeenTour");
         if (!hasSeenTour) {
             setMounted(true);
-            setTimeout(() => setCurrentStep(0), 1000);
+            setTimeout(() => setCurrentStep(0), 900);
         }
     }, []);
 
@@ -45,56 +35,66 @@ export function TourMode() {
 
     const step = steps[currentStep];
 
+    const dismiss = () => {
+        localStorage.setItem("hasSeenTour", "true");
+        setCurrentStep(-1);
+    };
+
     const handleNext = () => {
         if (currentStep < steps.length - 1) {
             setCurrentStep(currentStep + 1);
         } else {
-            localStorage.setItem("hasSeenTour", "true");
-            setCurrentStep(-1);
+            dismiss();
         }
     };
 
     return (
         <AnimatePresence>
             <div className="fixed inset-0 z-[100] pointer-events-none">
-                <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" />
-
                 <motion.div
-                    initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                    className="absolute bottom-10 left-1/2 -translate-x-1/2 w-full max-w-sm pointer-events-auto"
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 18 }}
+                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    className="absolute bottom-8 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-sm pointer-events-auto"
                 >
-                    <Card className="bg-[#151520] border-primary/50 shadow-[0_0_30px_rgba(59,130,246,0.2)] p-6 space-y-4">
-                        <div className="flex justify-between items-start">
-                            <div className="flex items-center gap-2">
-                                <MousePointer2 className="w-4 h-4 text-primary" />
-                                <span className="text-[10px] font-bold text-primary uppercase tracking-widest">Guide: Step {currentStep + 1}/4</span>
+                    <div className="chronis-metal rounded-[24px] p-6 space-y-4">
+                        <div className="flex justify-between items-center">
+                            <div className="flex items-center gap-2 text-[12px] font-mono-tabular text-violet-3">
+                                <MousePointer2 className="w-3.5 h-3.5" />
+                                <span>
+                                    Guide · {currentStep + 1}/{steps.length}
+                                </span>
                             </div>
                             <button
-                                onClick={() => { setCurrentStep(-1); localStorage.setItem("hasSeenTour", "true"); }}
-                                className="text-slate-500 hover:text-white"
+                                onClick={dismiss}
+                                className="text-ink-3 hover:text-ink transition-colors"
+                                aria-label="Close guide"
                             >
                                 <X className="w-4 h-4" />
                             </button>
                         </div>
 
-                        <p className="text-sm text-slate-200 leading-relaxed font-medium">
+                        <p className="text-[14px] text-ink-2 leading-[1.58]">
                             {step.content}
                         </p>
 
-                        <div className="flex justify-between items-center pt-2">
+                        <div className="flex justify-between items-center pt-1">
                             <button
-                                onClick={() => { setCurrentStep(-1); localStorage.setItem("hasSeenTour", "true"); }}
-                                className="text-[10px] text-slate-500 hover:underline font-bold"
+                                onClick={dismiss}
+                                className="text-[12px] text-ink-3 hover:text-ink transition-colors"
                             >
-                                SKIP TOUR
+                                Skip
                             </button>
-                            <Button onClick={handleNext} size="sm" className="gap-2 bg-primary">
-                                {currentStep === steps.length - 1 ? "Get Started" : "Next Step"} <ArrowRight className="w-3.5 h-3.5" />
-                            </Button>
+                            <button
+                                onClick={handleNext}
+                                className="chronis-btn !min-h-[38px] !px-4 !rounded-[12px] text-[13px]"
+                            >
+                                {currentStep === steps.length - 1 ? "Done" : "Next"}
+                                <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
                         </div>
-                    </Card>
+                    </div>
                 </motion.div>
             </div>
         </AnimatePresence>
