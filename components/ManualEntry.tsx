@@ -2,16 +2,19 @@
 
 import React, { useState } from "react";
 import { useDemoStore } from "@/lib/store";
-import { FileText, Loader2, Plus, Trash2, Lock, Upload, Cpu, Sparkles } from "lucide-react";
+import { FileText, Loader2, Plus, Trash2, Lock, Upload, Cpu, Sparkles, Link2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { DemoPaper } from "@/types/demo";
 import { synthesizePapersClientSide } from "@/lib/gemini-client";
 import { extractTextFromPDF, extractMetadata } from "@/lib/pdf-utils";
+import { fetchPaperFromUrl } from "@/lib/paper-url";
 
 interface PaperInput {
     id: string;
     title: string;
     text: string;
+    url?: string;
+    urlError?: string;
     isLoading?: boolean;
 }
 
@@ -53,6 +56,40 @@ export function ManualEntry() {
             [field]: value,
         };
         setPapers(newPapers);
+    };
+
+    const handleUrlFetch = async (index: number) => {
+        const rawUrl = papers[index]?.url || "";
+        const updated = [...papers];
+        updated[index] = { ...updated[index], isLoading: true, urlError: undefined };
+        setPapers(updated);
+
+        try {
+            const fetched = await fetchPaperFromUrl(rawUrl);
+            setPapers((prev) => {
+                const next = [...prev];
+                next[index] = {
+                    ...next[index],
+                    title: next[index].title || fetched.title,
+                    text: fetched.text,
+                    url: fetched.canonicalUrl,
+                    urlError: undefined,
+                    isLoading: false,
+                };
+                return next;
+            });
+        } catch (err) {
+            const errorMessage = err instanceof Error ? err.message : String(err);
+            setPapers((prev) => {
+                const next = [...prev];
+                next[index] = {
+                    ...next[index],
+                    urlError: errorMessage,
+                    isLoading: false,
+                };
+                return next;
+            });
+        }
     };
 
     const handleFileUpload = async (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
@@ -276,6 +313,52 @@ export function ManualEntry() {
                                     PDF
                                 </label>
                             </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            <div className="flex flex-col sm:flex-row gap-2.5">
+                                <div className="relative flex-1">
+                                    <Link2 className="w-3.5 h-3.5 text-ink-3 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                    <input
+                                        type="url"
+                                        placeholder="Paste arXiv, DOI, PubMed, PMC, or direct .pdf link"
+                                        className="chronis-input w-full h-10 rounded-[12px] pl-9 pr-3 text-[13px]"
+                                        value={paper.url || ""}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            setPapers((prev) => {
+                                                const next = [...prev];
+                                                next[index] = { ...next[index], url: value, urlError: undefined };
+                                                return next;
+                                            });
+                                        }}
+                                        onKeyDown={(e) => {
+                                            if (e.key === "Enter") {
+                                                e.preventDefault();
+                                                handleUrlFetch(index);
+                                            }
+                                        }}
+                                        disabled={paper.isLoading}
+                                    />
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => handleUrlFetch(index)}
+                                    disabled={paper.isLoading || !(paper.url || "").trim()}
+                                    className="chronis-btn-dark h-10 px-4 text-[12.5px] rounded-[12px] whitespace-nowrap"
+                                >
+                                    {paper.isLoading ? (
+                                        <Loader2 className="w-3.5 h-3.5 animate-spin text-violet-3" />
+                                    ) : (
+                                        <span>Fetch</span>
+                                    )}
+                                </button>
+                            </div>
+                            {paper.urlError && (
+                                <p className="text-[12px] text-contradiction leading-snug">
+                                    {paper.urlError}
+                                </p>
+                            )}
                         </div>
 
                         <div className="relative flex-1">
